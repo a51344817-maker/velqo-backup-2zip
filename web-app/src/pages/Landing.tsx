@@ -14,6 +14,7 @@ import LinkShortener from "./LinkShortener";
 import CVBuilder from "./CVBuilder";
 import WorkflowAutomation from "./WorkflowAutomation_Ultra";
 import BusinessSuite from "./components/BusinessSuite_Ultra";
+import CODWorkflow from "./components/CODWorkflow";
 import { ROBOT_AVATARS, getAvatarIndex } from "../constants/avatars";
 
 function FadeUp({ children, delay = 0, style }: { children: React.ReactNode; delay?: number; style?: React.CSSProperties }) {
@@ -337,22 +338,47 @@ const featureCards = [
     ),
   },
   {
-    id: 17,
-    number: "17",
+    num: "17", title: "COD Call Confirmation", desc: "Auto call to verify COD orders",
+    path: "/cod-call-confirmation",
+    bg: "radial-gradient(ellipse at center,#0a1a0f,#051408)",
+    border: "rgba(34,197,94,0.6)", glow: "rgba(34,197,94,0.3)",
+    glowColor: "#22c55e",
+    icon: (
+      <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+        <defs>
+          <filter id="glowCOD"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <radialGradient id="cod-grad" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#86efac"/><stop offset="100%" stopColor="#16a34a"/></radialGradient>
+        </defs>
+        <circle cx="55" cy="55" r="42" fill="rgba(34,197,94,0.06)" stroke="rgba(34,197,94,0.2)" strokeWidth="1"/>
+        <g filter="url(#glowCOD)">
+          <path d="M38 36c-2 0-4 1-5 3l-3 7c-1 2 0 4 1 6 4 8 10 15 18 20s16 8 24 7c2 0 4-1 5-3l3-6c1-2 0-4-2-5l-8-4c-2-1-4 0-5 1l-3 4c-4-2-8-5-11-9l4-3c1-1 2-3 1-5l-4-9c-1-2-3-3-5-3l-10-1z" fill="url(#cod-grad)" opacity="0.9"/>
+          <circle cx="72" cy="36" r="10" fill="rgba(34,197,94,0.18)" stroke="#22c55e" strokeWidth="1.5"/>
+          <path d="M68 36l3 3 5-6" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </g>
+        <circle cx="72" cy="36" r="5" fill="#22c55e" opacity="0.3">
+          <animate attributeName="r" values="5;12;5" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.3;0;0.3" dur="2s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+    ),
+  },
+  {
+    id: 18,
+    number: "18",
     title: "Business Suite Pro",
     description: "Team, Tasks, HR, Expenses, AI Office",
     gradient: "from-indigo-900 via-purple-900 to-violet-900",
     icon: "🏢",
     dashboardComponent: "BusinessSuite",
     cta: "Open Dashboard →",
-    num: "17", desc: "Team, Tasks, HR, Expenses, AI Office",
+    num: "18", desc: "Team, Tasks, HR, Expenses, AI Office",
     bg: "linear-gradient(135deg, #1e1b4b 0%, #2e1065 50%, #1e1b4b 100%)",
     border: "rgba(99,102,241,0.6)", glow: "rgba(99,102,241,0.35)",
     glowColor: "#6366f1",
     localPage: BusinessSuite,
   },
   {
-    num: "18", title: "Workflow Automation", desc: "Auto payment confirm, social media reply", path: "/workflow",
+    num: "19", title: "Workflow Automation", desc: "Auto payment confirm, social media reply", path: "/workflow",
     bg: "radial-gradient(ellipse at center,#0d0a2e,#07051e)",
     border: "rgba(79,70,229,0.6)", glow: "rgba(79,70,229,0.35)",
     glowColor: "#4f46e5",
@@ -361,7 +387,7 @@ const featureCards = [
     ),
   },
   {
-    num: "19", title: "Business Suite", desc: "Team, Tasks, HR, Expenses, AI Office", path: "/business-suite",
+    num: "20", title: "Business Suite", desc: "Team, Tasks, HR, Expenses, AI Office", path: "/business-suite",
     bg: "linear-gradient(135deg, #0a0520 0%, #120835 100%)",
     border: "rgba(129,140,248,0.5)", glow: "rgba(129,140,248,0.4)",
     glowColor: "#818cf8",

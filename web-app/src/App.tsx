@@ -21,6 +21,7 @@ const InvoiceDash = lazy(() => import("./pages/InvoiceBillingDashboard"));
 const VoiceDash = lazy(() => import("./pages/AIVoiceDashboard"));
 const RecommendDash = lazy(() => import("./pages/AIProductRecommendationDashboard"));
 const BusinessSuiteDash = lazy(() => import("./pages/BusinessSuite"));
+const CODWorkflowDash = lazy(() => import("./pages/components/CODWorkflow"));
 const ProductsDash = lazy(() => import("./pages/ProductInventoryDashboard"));
 const PricingPage = lazy(() => import("./pages/PricingPage"));
 const BlogPage = lazy(() => import("./pages/BlogPage"));
@@ -94,6 +95,11 @@ function RecommendRoute() {
   return <RecommendDash onBack={() => navigate("/")} />;
 }
 
+function CODWorkflowRoute() {
+  const [, navigate] = useLocation();
+  return <CODWorkflowDash onBack={() => navigate("/")} />;
+}
+
 function BusinessSuiteRoute() {
   const [, navigate] = useLocation();
   return <BusinessSuiteDash onBack={() => navigate("/")} />;
@@ -142,6 +148,7 @@ function Router() {
         <Route path="/voice"><ProtectedRoute component={VoiceRoute} /></Route>
         <Route path="/product-recommendation"><ProtectedRoute component={RecommendRoute} /></Route>
         <Route path="/products"><ProtectedRoute component={ProductsDash} /></Route>
+        <Route path="/cod-call-confirmation"><ProtectedRoute component={CODWorkflowRoute} /></Route>
         <Route path="/business-suite"><ProtectedRoute component={BusinessSuiteRoute} /></Route>
         <Route path="/rules"><ProtectedRoute component={AutoReplyRulesPage} /></Route>
         <Route path="/message-logs"><ProtectedRoute component={MessageLogsPage} /></Route>
