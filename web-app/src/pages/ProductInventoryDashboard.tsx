@@ -99,6 +99,8 @@ export default function ProductInventoryDashboard() {
   const [aiToggles, setAiToggles] = useState({ whatsapp:true, facebook:true, instagram:false });
   const [stockEdit, setStockEdit] = useState<Record<number,string>>({});
   const fileRef = useRef<HTMLInputElement>(null);
+  const imgUploadRef = useRef<HTMLInputElement>(null);
+  const [imgUploading, setImgUploading] = useState(false);
 
   const [form, setForm] = useState({
     name:"", nameBn:"", price:"", colors:[] as string[], sizes:[] as string[],
@@ -106,6 +108,30 @@ export default function ProductInventoryDashboard() {
   });
 
   const showT = useCallback((m: string) => { setToast(m); setTimeout(()=>setToast(""),2600); }, []);
+
+  const handleImageUpload = async (file: File) => {
+    setImgUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("image", file);
+      const res = await fetch("/api/products/upload", { method:"POST", body:fd });
+      if (res.ok) {
+        const { imageUrl } = await res.json();
+        setForm(f => ({ ...f, imageUrl }));
+        showT("✅ ছবি upload হয়েছে!");
+      } else {
+        const preview = URL.createObjectURL(file);
+        setForm(f => ({ ...f, imageUrl: preview }));
+        showT("ছবি locally দেখা যাচ্ছে (server offline)");
+      }
+    } catch {
+      const preview = URL.createObjectURL(file);
+      setForm(f => ({ ...f, imageUrl: preview }));
+      showT("ছবি locally দেখা যাচ্ছে");
+    } finally {
+      setImgUploading(false);
+    }
+  };
 
   const addProduct = () => {
     if (!form.name || !form.price) { showT("⚠️ নাম ও দাম আবশ্যক"); return; }
@@ -275,8 +301,37 @@ export default function ProductInventoryDashboard() {
                     </select>
                   </div>
                   <div>
-                    <label style={S.label}>ছবির URL (optional)</label>
-                    <input style={S.inp} placeholder="https://..." value={form.imageUrl} onChange={e=>setForm(f=>({...f,imageUrl:e.target.value}))}/>
+                    <label style={S.label}>Product ছবি</label>
+                    <div style={{ display:"flex", gap:8, alignItems:"center" }}>
+                      {form.imageUrl && (
+                        <div style={{ width:46, height:46, borderRadius:10, background:"rgba(139,92,246,.12)", border:"1px solid rgba(139,92,246,.25)", overflow:"hidden", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
+                          <img src={form.imageUrl} alt="preview" style={{ width:"100%", height:"100%", objectFit:"cover" }}/>
+                        </div>
+                      )}
+                      <div style={{ flex:1, display:"flex", gap:6 }}>
+                        <button
+                          type="button"
+                          onClick={()=>imgUploadRef.current?.click()}
+                          disabled={imgUploading}
+                          style={{ ...S.btn("linear-gradient(135deg,#0f766e,#0d9488)"), flex:1, fontSize:12, opacity: imgUploading ? 0.6 : 1 }}
+                        >
+                          {imgUploading ? "⏳ uploading..." : "📷 ছবি upload করুন"}
+                        </button>
+                        <input
+                          ref={imgUploadRef}
+                          type="file"
+                          accept="image/*"
+                          style={{ display:"none" }}
+                          onChange={e=>{ const f=e.target.files?.[0]; if(f) handleImageUpload(f); }}
+                        />
+                      </div>
+                    </div>
+                    <input
+                      style={{ ...S.inp, marginTop:6, fontSize:11 }}
+                      placeholder="অথবা ছবির URL দিন: https://..."
+                      value={form.imageUrl}
+                      onChange={e=>setForm(f=>({...f,imageUrl:e.target.value}))}
+                    />
                   </div>
                 </div>
 
@@ -490,6 +545,7 @@ export default function ProductInventoryDashboard() {
                           {["product জিজ্ঞেস করলে দাম বলবে","রং ও সাইজ জানাবে","order নিতে নাম ও ঠিকানা চাইবে","stock শেষ হলে জানাবে"].map(f=>(
                             <span key={f} style={{ background:"rgba(34,197,94,.08)", color:"#4ade80", border:"1px solid rgba(34,197,94,.2)", borderRadius:20, padding:"2px 9px", fontSize:9, fontWeight:700 }}>✓ {f}</span>
                           ))}
+                          <span style={{ background:"rgba(139,92,246,.12)", color:"#c4b5fd", border:"1px solid rgba(139,92,246,.3)", borderRadius:20, padding:"2px 9px", fontSize:9, fontWeight:700 }}>📷 ছবি দেখে product চিনবে</span>
                         </div>
                       )}
                     </div>

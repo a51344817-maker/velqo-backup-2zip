@@ -1,0 +1,257 @@
+আগের Product AI Reply এ 
+ছবি recognition যোগ করো।
+Customer ছবি পাঠালে AI 
+চিনতে পারবে।
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. WHATSAPP ছবি handle
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+whatsapp.ts এ image message 
+handle করো:
+
+sock.ev.on('messages.upsert', 
+async ({ messages }) => {
+  const msg = messages[0];
+  
+  // Text message
+  if (msg.message?.conversation) {
+    const text = 
+      msg.message.conversation;
+    const reply = await 
+      smartProductReply(text, null);
+    await sock.sendMessage(
+      msg.key.remoteJid, 
+      { text: reply }
+    );
+  }
+  
+  // ছবি message
+  if (msg.message?.imageMessage) {
+    // ছবি download করো
+    const buffer = await 
+      downloadMediaMessage(
+        msg, 'buffer', {}
+      );
+    
+    // Base64 convert করো
+    const base64Image = 
+      buffer.toString('base64');
+    
+    const caption = 
+      msg.message.imageMessage
+        .caption || 
+      "এই জামাটা আপনাদের কাছে আছে?";
+    
+    // AI কে ছবি দেখাও
+    const reply = await 
+      smartProductReplyWithImage(
+        caption, 
+        base64Image,
+        'image/jpeg'
+      );
+    
+    await sock.sendMessage(
+      msg.key.remoteJid,
+      { text: reply }
+    );
+  }
+});
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. AI IMAGE RECOGNITION function
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ai-product-reply.ts এ নতুন 
+function যোগ করো:
+
+export async function 
+smartProductReplyWithImage(
+  message: string,
+  imageBase64: string,
+  mediaType: string
+) {
+  // সব product আনো database থেকে
+  const products = await db.query(
+    `SELECT name, name_bn, price, 
+     colors, sizes, stock, 
+     category, description
+     FROM products 
+     WHERE user_id = $1 
+     AND is_active = true`,
+    [userId]
+  );
+  
+  const productList = 
+    products.rows.map(p => 
+      `• ${p.name}: ৳${p.price}, 
+       রং: ${p.colors?.join(', ')}, 
+       সাইজ: ${p.sizes?.join(', ')}, 
+       স্টক: ${p.stock > 0 ? 
+         p.stock+'টি আছে' : 
+         'শেষ'}`
+    ).join('\n');
+
+  const response = await fetch(
+    "https://api.anthropic.com/v1/messages",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": 
+          "application/json"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: `তুমি একটি online 
+shop এর AI assistant।
+Customer একটা জামার ছবি পাঠিয়েছে।
+ছবিটা দেখো এবং আমাদের 
+product list এর সাথে মেলাও।
+
+আমাদের Products:
+${productList}
+
+নিয়মাবলী:
+- যদি ছবির জামা আমাদের কাছে 
+  থাকে → দাম, রং, সাইজ বলো
+- না থাকলে → বলো নেই, কিন্তু 
+  similar কিছু থাকলে suggest করো
+- Stock শেষ হলে জানাও
+- Order নিতে চাইলে নাম, 
+  ঠিকানা, ফোন চাও
+- সবসময় বাংলায় কথা বলো
+- স্বাভাবিকভাবে কথা বলো`,
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "image",
+                source: {
+                  type: "base64",
+                  media_type: mediaType,
+                  data: imageBase64
+                }
+              },
+              {
+                type: "text",
+                text: message
+              }
+            ]
+          }
+        ]
+      })
+    }
+  );
+  
+  const data = await response.json();
+  return data.content[0].text;
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. FACEBOOK ছবি handle
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+facebook.ts webhook এ 
+image attachment handle করো:
+
+if (event.message?.attachments) {
+  const attachment = 
+    event.message.attachments[0];
+    
+  if (attachment.type === 'image') {
+    // Facebook image URL থেকে
+    // ছবি download করো
+    const imageUrl = 
+      attachment.payload.url;
+    
+    const imageRes = 
+      await fetch(imageUrl);
+    const buffer = 
+      await imageRes.arrayBuffer();
+    const base64 = 
+      Buffer.from(buffer)
+        .toString('base64');
+    
+    const reply = await 
+      smartProductReplyWithImage(
+        event.message.text || 
+        "এই জামা আছে?",
+        base64,
+        'image/jpeg'
+      );
+    
+    await sendFacebookMessage(
+      senderId, reply
+    );
+  }
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. INSTAGRAM ছবি handle
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+instagram.ts এ একইভাবে:
+
+if (messaging.message?.attachments) {
+  const img = 
+    messaging.message
+      .attachments[0];
+  
+  if (img.type === 'image') {
+    const base64 = 
+      await urlToBase64(
+        img.payload.url
+      );
+    
+    const reply = await 
+      smartProductReplyWithImage(
+        messaging.message.text || 
+        "এই জামা আছে?",
+        base64,
+        'image/jpeg'
+      );
+    
+    await sendInstagramMessage(
+      senderId, reply
+    );
+  }
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. HELPER FUNCTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// URL থেকে base64 convert
+async function urlToBase64(
+  url: string
+): Promise<string> {
+  const res = await fetch(url);
+  const buffer = 
+    await res.arrayBuffer();
+  return Buffer.from(buffer)
+    .toString('base64');
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. PRODUCTS PAGE এ ছবি upload
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Product add form এ ছবি upload 
+properly কাজ করাও:
+
+- Image upload → /uploads folder এ save
+- Database এ image_url save
+- Product list এ thumbnail দেখাবে
+- AI reply এ product এর 
+  নিজের ছবিও পাঠাতে পারবে:
+
+// Product ছবি WhatsApp এ পাঠানো
+await sock.sendMessage(
+  sender,
+  {
+    image: { 
+      url: product.image_url 
+    },
+    caption: `${product.name}
+দাম: ৳${product.price}
+রং: ${product.colors}
+সাইজ: ${product.sizes}
+স্টক: ${product.stock}টি আছে`
+  }
+);
