@@ -386,32 +386,6 @@ const featureCards = [
       <img src="https://cdn-icons-png.flaticon.com/512/785/785116.png" width="80" height="80" alt="Workflow Automation" style={{ filter: "drop-shadow(0 0 20px #4f46e5)", objectFit: "contain", pointerEvents: "none" }} />
     ),
   },
-  {
-    num: "20", title: "Business Suite", desc: "Team, Tasks, HR, Expenses, AI Office", path: "/business-suite",
-    bg: "linear-gradient(135deg, #0a0520 0%, #120835 100%)",
-    border: "rgba(129,140,248,0.5)", glow: "rgba(129,140,248,0.4)",
-    glowColor: "#818cf8",
-    icon: (
-      <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
-        <defs>
-          <filter id="glowBiz"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          <radialGradient id="biz-grad" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#a5b4fc"/><stop offset="100%" stopColor="#6d28d9"/></radialGradient>
-        </defs>
-        <circle cx="55" cy="55" r="42" fill="rgba(129,140,248,0.06)" stroke="rgba(129,140,248,0.2)" strokeWidth="1"/>
-        <g filter="url(#glowBiz)">
-          <rect x="32" y="38" width="46" height="32" rx="6" fill="url(#biz-grad)" opacity="0.85"/>
-          <rect x="32" y="38" width="46" height="32" rx="6" stroke="rgba(255,255,255,0.18)" strokeWidth="1" fill="none"/>
-          <rect x="38" y="44" width="10" height="10" rx="3" fill="white" opacity="0.85"/>
-          <rect x="52" y="44" width="10" height="10" rx="3" fill="white" opacity="0.6"/>
-          <rect x="66" y="44" width="6" height="10" rx="3" fill="white" opacity="0.4"/>
-          <rect x="38" y="58" width="34" height="2" rx="1" fill="white" opacity="0.25"/>
-          <rect x="38" y="62" width="22" height="2" rx="1" fill="white" opacity="0.15"/>
-          <circle cx="55" cy="30" r="5" fill="#818cf8" opacity="0.9"/>
-          <line x1="55" y1="35" x2="55" y2="38" stroke="#818cf8" strokeWidth="1.5" strokeLinecap="round"/>
-        </g>
-      </svg>
-    ),
-  },
 ];
 
 const stats = [
