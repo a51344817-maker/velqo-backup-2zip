@@ -13,6 +13,7 @@ import PDFTools from "./PDFTools";
 import LinkShortener from "./LinkShortener";
 import CVBuilder from "./CVBuilder";
 import WorkflowAutomation from "./WorkflowAutomation_Ultra";
+import BusinessSuite from "./components/BusinessSuite_Ultra";
 import { ROBOT_AVATARS, getAvatarIndex } from "../constants/avatars";
 
 function FadeUp({ children, delay = 0, style }: { children: React.ReactNode; delay?: number; style?: React.CSSProperties }) {
@@ -336,7 +337,22 @@ const featureCards = [
     ),
   },
   {
-    num: "17", title: "Workflow Automation", desc: "Auto payment confirm, social media reply", path: "/workflow",
+    id: 17,
+    number: "17",
+    title: "Business Suite Pro",
+    description: "Team, Tasks, HR, Expenses, AI Office",
+    gradient: "from-indigo-900 via-purple-900 to-violet-900",
+    icon: "🏢",
+    dashboardComponent: "BusinessSuite",
+    cta: "Open Dashboard →",
+    num: "17", desc: "Team, Tasks, HR, Expenses, AI Office",
+    bg: "linear-gradient(135deg, #1e1b4b 0%, #2e1065 50%, #1e1b4b 100%)",
+    border: "rgba(99,102,241,0.6)", glow: "rgba(99,102,241,0.35)",
+    glowColor: "#6366f1",
+    localPage: BusinessSuite,
+  },
+  {
+    num: "18", title: "Workflow Automation", desc: "Auto payment confirm, social media reply", path: "/workflow",
     bg: "radial-gradient(ellipse at center,#0d0a2e,#07051e)",
     border: "rgba(79,70,229,0.6)", glow: "rgba(79,70,229,0.35)",
     glowColor: "#4f46e5",
@@ -345,7 +361,7 @@ const featureCards = [
     ),
   },
   {
-    num: "18", title: "Business Suite", desc: "Team, Tasks, HR, Expenses, AI Office", path: "/business-suite",
+    num: "19", title: "Business Suite", desc: "Team, Tasks, HR, Expenses, AI Office", path: "/business-suite",
     bg: "linear-gradient(135deg, #0a0520 0%, #120835 100%)",
     border: "rgba(129,140,248,0.5)", glow: "rgba(129,140,248,0.4)",
     glowColor: "#818cf8",

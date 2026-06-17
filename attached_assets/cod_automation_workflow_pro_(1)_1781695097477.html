@@ -1,0 +1,773 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes pulse3d { 0%,100% { box-shadow: 0 6px 24px rgba(34,197,94,0.3); } 50% { box-shadow: 0 10px 36px rgba(34,197,94,0.55); } }
+  @keyframes flowDash { to { stroke-dashoffset: -24; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes popIn { 0% { transform: scale(0.7); opacity:0; } 80% { transform: scale(1.08); } 100% { transform: scale(1); opacity:1; } }
+
+  /* ===== 3D Pipeline Engine ===== */
+  @keyframes stageDrift { 0%,100% { transform: rotateX(56deg) rotateZ(0deg); } 50% { transform: rotateX(54deg) rotateZ(1.2deg); } }
+  @keyframes nodeFloat { 0%,100% { transform: translateZ(0px) translateY(0px); } 50% { transform: translateZ(14px) translateY(-3px); } }
+  @keyframes nodeFloatOff { 0%,100% { transform: translateZ(0px) translateY(0px); } 50% { transform: translateZ(3px) translateY(-1px); } }
+  @keyframes ringSpin { from { transform: translateZ(1px) rotate(0deg); } to { transform: translateZ(1px) rotate(360deg); } }
+  @keyframes ringSpinRev { from { transform: translateZ(-1px) rotate(360deg); } to { transform: translateZ(-1px) rotate(0deg); } }
+  @keyframes beamGlow { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+  @keyframes coreSpin { from { transform: translateZ(20px) rotateY(0deg); } to { transform: translateZ(20px) rotateY(360deg); } }
+  @keyframes particleMove {
+    0% { offset-distance: 0%; opacity: 0; }
+    8% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { offset-distance: 100%; opacity: 0; }
+  }
+  @keyframes gridScroll { from { background-position: 0 0; } to { background-position: 0 40px; } }
+  @keyframes labelBob { 0%,100% { transform: translate(-50%,0) rotateX(-58deg) translateY(0px); } 50% { transform: translate(-50%,0) rotateX(-58deg) translateY(-2px); } }
+
+  .scene3d-wrap {
+    position: relative;
+    height: 248px;
+    margin: 2px 0 4px;
+    perspective: 760px;
+    perspective-origin: 50% 26%;
+    overflow: hidden;
+    border-radius: var(--border-radius-md);
+    background:
+      radial-gradient(ellipse 90% 70% at 50% 18%, rgba(34,197,94,0.16), transparent 60%),
+      linear-gradient(180deg, #0a0f14 0%, #0d1420 55%, #0a1018 100%);
+  }
+  .scene3d-stars {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,0.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 28% 14%, rgba(255,255,255,0.4) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 64% 10%, rgba(255,255,255,0.5) 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 24%, rgba(255,255,255,0.35) 50%, transparent 51%),
+      radial-gradient(1px 1px at 92% 16%, rgba(255,255,255,0.45) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 45% 8%, rgba(255,255,255,0.4) 50%, transparent 51%),
+      radial-gradient(1px 1px at 8% 8%, rgba(255,255,255,0.3) 50%, transparent 51%);
+    opacity: 0.8; pointer-events: none;
+  }
+  .scene3d-stage {
+    position: absolute;
+    left: 50%; top: 64%;
+    width: 440px; height: 440px;
+    margin-left: -220px; margin-top: -220px;
+    transform-style: preserve-3d;
+    transform: rotateX(58deg) rotateZ(0deg);
+    animation: stageDrift 9s ease-in-out infinite;
+  }
+  .scene3d-floor {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(56,189,248,0.16) 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(90deg, rgba(56,189,248,0.16) 0 1px, transparent 1px 40px);
+    background-color: rgba(15,23,42,0.35);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.55) 55%, transparent 78%);
+    mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.55) 55%, transparent 78%);
+    animation: gridScroll 3.5s linear infinite;
+  }
+  .scene3d-track {
+    position: absolute; left: 50%; top: 50%;
+    transform-style: preserve-3d;
+  }
+  .scene3d-node {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 0; height: 0;
+    transform-style: preserve-3d;
+  }
+  .node-anchor {
+    position: absolute; left: 0; top: 0;
+    transform-style: preserve-3d;
+    animation: nodeFloatOff 3.6s ease-in-out infinite;
+  }
+  .node-anchor.on { animation: nodeFloat 3.6s ease-in-out infinite; }
+  .node-cube {
+    position: absolute; left: -21px; top: -21px;
+    width: 42px; height: 42px;
+    transform-style: preserve-3d;
+  }
+  .node-face {
+    position: absolute;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    backface-visibility: hidden;
+    border: 1px solid rgba(255,255,255,0.16);
+  }
+  .node-face.top {
+    inset: 0;
+    border-radius: 11px;
+    transform: translateZ(18px);
+  }
+  .node-face.front {
+    left: 0; right: 0; top: 18px; bottom: -18px;
+    border-radius: 0 0 11px 11px;
+    transform: rotateX(-90deg);
+    transform-origin: top center;
+    filter: brightness(0.62);
+  }
+  .node-face.side {
+    left: 18px; right: -18px; top: 0; bottom: 0;
+    border-radius: 0 11px 11px 0;
+    transform: rotateY(90deg);
+    transform-origin: left center;
+    filter: brightness(0.4);
+  }
+  .node-ring {
+    position: absolute; left: -30px; top: -30px;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(255,255,255,0.22);
+    transform: translateZ(1px);
+  }
+  .node-anchor.on .node-ring { animation: ringSpin 6s linear infinite; border-color: currentColor; opacity: 0.55; }
+  .node-ring2 {
+    position: absolute; left: -36px; top: -36px;
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.10);
+    transform: translateZ(-1px);
+  }
+  .node-anchor.on .node-ring2 { animation: ringSpinRev 9s linear infinite; }
+  .node-glow {
+    position: absolute; left: -34px; top: -34px;
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    transform: translateZ(-3px);
+    filter: blur(10px);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .node-anchor.on .node-glow { opacity: 0.85; animation: beamGlow 2.4s ease-in-out infinite; }
+  .node-shadow {
+    position: absolute; left: -20px; top: 16px;
+    width: 40px; height: 12px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    filter: blur(3px);
+    transform: translateZ(-22px) scale(0.9);
+  }
+  .node-label3d {
+    position: absolute; left: 0; top: 30px;
+    transform: translate(-50%,0) rotateX(-58deg);
+    transform-style: preserve-3d;
+    white-space: nowrap;
+    text-align: center;
+    pointer-events: none;
+  }
+  .node-anchor.on .node-label3d { animation: labelBob 3.6s ease-in-out infinite; }
+  .node-label3d .nl-name {
+    font-size: 8.5px; font-weight: 600; letter-spacing: 0;
+    color: rgba(255,255,255,0.92);
+    text-shadow: 0 1px 5px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.7);
+  }
+  .node-label3d .nl-dot {
+    display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+    margin-right: 4px; vertical-align: middle;
+  }
+  .beam3d {
+    position: absolute; left: 0; top: -2px;
+    height: 4px;
+    border-radius: 3px;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+  }
+  .beam3d .beam-base {
+    position: absolute; inset: 0;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.08);
+  }
+  .beam3d.live .beam-base {
+    background: linear-gradient(90deg, currentColor, rgba(255,255,255,0.9));
+    box-shadow: 0 0 10px currentColor, 0 0 22px currentColor;
+    animation: beamGlow 1.6s ease-in-out infinite;
+  }
+  .beam-particle {
+    position: absolute; top: -2px; left: 0;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px 2px currentColor;
+    offset-path: path('M0,2 L100,2');
+    animation: particleMove linear infinite;
+  }
+  .scene3d-hud {
+    position: absolute; top: 9px; left: 11px; right: 11px;
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 5; pointer-events: none;
+  }
+  .scene3d-hud-chip {
+    font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.85);
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 20px; padding: 3px 9px;
+    display: flex; align-items: center; gap: 5px;
+    backdrop-filter: blur(4px);
+  }
+  .scene3d-hud-chip .pulse-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #22c55e;
+    box-shadow: 0 0 6px #22c55e;
+    animation: beamGlow 1.4s ease-in-out infinite;
+  }
+
+  .root { padding: 0 0 2rem; }
+
+  .header {
+    background: var(--color-background-secondary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .logo-circle {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .header-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .master-toggle {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--color-text-secondary);
+  }
+  .tog { position: relative; width: 44px; height: 24px; border-radius: 12px;
+    background: var(--color-border-secondary); border: none; cursor: pointer;
+    transition: background 0.25s; flex-shrink: 0; }
+  .tog.on { background: #16a34a; }
+  .tog .knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+    border-radius: 50%; background: #fff; transition: left 0.25s cubic-bezier(.34,1.56,.64,1); }
+  .tog.on .knob { left: 23px; }
+
+  .tabs {
+    display: flex; overflow-x: auto; border-bottom: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-primary);
+    position: sticky; top: 68px; z-index: 40;
+  }
+  .tab-btn {
+    flex-shrink: 0; padding: 10px 14px; font-size: 12px; font-weight: 500;
+    color: var(--color-text-secondary); border: none; background: none;
+    cursor: pointer; border-bottom: 2px solid transparent;
+    display: flex; align-items: center; gap: 5px; white-space: nowrap;
+    transition: color 0.15s;
+  }
+  .tab-btn.active { color: var(--color-text-info); border-bottom-color: var(--color-text-info); }
+  .tab-btn:hover:not(.active) { color: var(--color-text-primary); }
+
+  .body { padding: 16px; }
+
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    animation: fadeUp 0.3s ease both;
+  }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .card-sub { font-size: 12px; color: var(--color-text-secondary); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  }
+  .badge.green { background: var(--color-background-success); color: var(--color-text-success); }
+  .badge.blue { background: var(--color-background-info); color: var(--color-text-info); }
+  .badge.amber { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .badge.red { background: var(--color-background-danger); color: var(--color-text-danger); }
+  .badge.gray { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+
+  .pipeline-wrap { padding: 8px 0; }
+  .pipe-step {
+    display: flex; gap: 12px; margin-bottom: 4px;
+    animation: fadeUp 0.35s ease both;
+  }
+  .pipe-left { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+  .pipe-icon {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid transparent; font-size: 17px;
+    transition: all 0.3s; flex-shrink: 0;
+  }
+  .pipe-icon.active { border-color: currentColor; }
+  .pipe-connector {
+    width: 2px; flex: 1; min-height: 18px; margin: 3px 0;
+    border-radius: 1px; transition: background 0.3s;
+  }
+  .pipe-body {
+    flex: 1; background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 10px 12px; margin-bottom: 4px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; transition: border-color 0.2s, transform 0.15s;
+  }
+  .pipe-body:hover { border-color: var(--color-border-primary); transform: translateX(2px); }
+  .pipe-body.active { border-color: var(--color-border-success); }
+  .pipe-body .pname { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .pipe-body .psub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .row-toggle { display: flex; align-items: center; justify-content: space-between; padding: 10px 0;
+    border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .row-toggle:last-child { border-bottom: none; }
+  .row-toggle-label { font-size: 13px; color: var(--color-text-primary); }
+  .row-toggle-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-card { background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md); padding: 12px 14px; }
+  .stat-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .stat-lbl { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .order-card { background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md); padding: 11px 13px; margin-bottom: 8px;
+    animation: fadeUp 0.3s ease both; }
+  .order-card.fake { border-color: var(--color-border-danger); }
+
+  .courier-card { display: flex; align-items: center; gap: 12px;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md); padding: 11px 13px; margin-bottom: 8px;
+    cursor: pointer; transition: border-color 0.2s; }
+  .courier-card.sel { border: 2px solid var(--color-border-info); }
+  .courier-logo { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+
+  .source-row { display: flex; align-items: center; gap: 10px; padding: 9px 0;
+    border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .source-row:last-child { border-bottom: none; }
+  .source-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .conn-btn { font-size: 12px; font-weight: 500; padding: 5px 12px;
+    border-radius: 6px; cursor: pointer; border: 0.5px solid;
+    transition: opacity 0.15s; }
+
+  .bar-row { display: flex; align-items: flex-end; gap: 5px; height: 56px; margin-top: 12px; }
+  .bar { flex: 1; border-radius: 4px 4px 0 0; background: var(--color-background-info); transition: height 0.5s ease; }
+
+  .flow-svg { width: 100%; }
+
+  input[type="text"], textarea, select {
+    font-size: 13px; border-radius: var(--border-radius-md); width: 100%;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-secondary);
+    color: var(--color-text-primary); padding: 9px 11px; outline: none;
+    font-family: var(--font-sans); margin-top: 4px;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--color-border-primary); }
+  textarea { resize: vertical; min-height: 66px; }
+
+  .save-btn {
+    width: 100%; padding: 12px; border-radius: var(--border-radius-md);
+    background: #16a34a; color: #fff; font-size: 14px; font-weight: 500;
+    border: none; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; gap: 7px; margin-top: 14px;
+    transition: opacity 0.15s; font-family: var(--font-sans);
+  }
+  .save-btn:hover { opacity: 0.88; }
+
+  .toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    background: var(--color-background-success); color: var(--color-text-success);
+    border: 0.5px solid var(--color-border-success);
+    border-radius: var(--border-radius-md); padding: 8px 18px;
+    font-size: 13px; font-weight: 500; z-index: 999; white-space: nowrap;
+    animation: popIn 0.25s ease;
+    display: none;
+  }
+</style>
+
+<h2 class="sr-only">COD Automation Workflow — professional dashboard with per-step toggles and pipeline visualization</h2>
+<div class="toast" id="toast"></div>
+
+<div class="root" id="app"></div>
+
+<script>
+const state = {
+  tab: 'pipeline',
+  callOn: false,
+  smsOn: true,
+  waOn: true,
+  fakeOn: true,
+  courierOn: false,
+  globalOn: false,
+  selCourier: 'pathao',
+  sources: [
+    { id:'facebook', name:'Facebook', color:'#1877f2', on:true },
+    { id:'instagram', name:'Instagram', color:'#e1306c', on:false },
+    { id:'woocommerce', name:'WooCommerce', color:'#7f54b3', on:false },
+    { id:'shopify', name:'Shopify', color:'#96bf48', on:false },
+  ],
+  voice: 'bangla_female',
+  retry: '2',
+  delay: '5',
+  smsMsg: 'আপনার {amount} অর্ডার confirm করতে: {link}',
+  waMsg: '✅ আপনার {amount} অর্ডার confirmed! Tracking: {id}',
+};
+
+const ORDERS = [
+  { id:'#ORD-1021', name:'রফিক আহমেদ', phone:'01712-XXXXXX', amount:'৳৮৫০', status:'confirmed', courier:'booked', fake:false, time:'২ মিনিট আগে' },
+  { id:'#ORD-1022', name:'সারা বেগম', phone:'01815-XXXXXX', amount:'৳১,৫০০', status:'confirmed', courier:'booked', fake:false, time:'১৫ মিনিট আগে' },
+  { id:'#ORD-1023', name:'করিম মিয়া', phone:'01911-XXXXXX', amount:'৳৬৫০', status:'cancelled', courier:'none', fake:false, time:'৩০ মিনিট আগে' },
+  { id:'#ORD-1024', name:'মনা ইসলাম', phone:'01612-XXXXXX', amount:'৳২,২০০', status:'no_answer', courier:'pending', fake:false, time:'১ ঘণ্টা আগে' },
+  { id:'#ORD-1025', name:'আলী হোসেন', phone:'01753-XXXXXX', amount:'৳৯০০', status:'confirmed', courier:'booked', fake:false, time:'২ ঘণ্টা আগে' },
+  { id:'#ORD-1026', name:'রিয়া খানম', phone:'01612-XXXXXX', amount:'৳১,১০০', status:'pending', courier:'none', fake:true, time:'৩ ঘণ্টা আগে' },
+];
+
+const COURIERS = [
+  { id:'pathao', name:'Pathao', emoji:'🔴', desc:'Fast & reliable' },
+  { id:'steadfast', name:'Steadfast', emoji:'🟢', desc:'Low cost COD' },
+  { id:'redx', name:'RedX', emoji:'📦', desc:'Same day delivery' },
+  { id:'sundarban', name:'Sundarban', emoji:'🔵', desc:'Nationwide coverage' },
+];
+
+const TABS = [
+  { k:'pipeline', l:'Pipeline', icon:'ti-git-branch' },
+  { k:'orders', l:'Orders', icon:'ti-list-details' },
+  { k:'courier', l:'Courier', icon:'ti-truck-delivery' },
+  { k:'sms_wa', l:'SMS / WA', icon:'ti-brand-whatsapp' },
+  { k:'analytics', l:'Analytics', icon:'ti-chart-bar' },
+  { k:'settings', l:'Settings', icon:'ti-settings' },
+];
+
+const STATUS_META = {
+  confirmed: { cls:'green', lbl:'✓ Confirmed' },
+  cancelled: { cls:'red', lbl:'✗ Cancelled' },
+  no_answer: { cls:'amber', lbl:'↻ No Answer' },
+  pending: { cls:'blue', lbl:'⏳ Pending' },
+};
+
+const COURIER_META = {
+  booked: { cls:'green', lbl:'Booked' },
+  pending: { cls:'amber', lbl:'Pending' },
+  none: { cls:'gray', lbl:'—' },
+};
+
+const PIPE_STEPS = () => [
+  { icon:'ti-plug', label:'Order Source', sub: state.sources.filter(s=>s.on).map(s=>s.name).join(', ') || 'কোনো source নেই', on: state.sources.some(s=>s.on), color:'#818cf8', toggle: null },
+  { icon:'ti-shield-check', label:'Fake AI Detection', sub:'Suspicious order detect করে', on: state.fakeOn, color:'#c084fc', toggle: ()=>{ state.fakeOn=!state.fakeOn; render(); showToast('Fake AI '+(state.fakeOn?'চালু':'বন্ধ')); } },
+  { icon:'ti-phone-call', label:'COD Phone Call', sub:'Auto call — confirm/cancel', on: state.callOn, color:'#22c55e', toggle: ()=>{ state.callOn=!state.callOn; render(); showToast('COD Call '+(state.callOn?'চালু 🎉':'বন্ধ')); } },
+  { icon:'ti-message', label:'SMS Fallback', sub:'না ধরলে SMS যাবে', on: state.smsOn, color:'#38bdf8', toggle: ()=>{ state.smsOn=!state.smsOn; render(); showToast('SMS '+(state.smsOn?'চালু':'বন্ধ')); } },
+  { icon:'ti-brand-whatsapp', label:'WhatsApp Confirm', sub:'Confirmed হলে WA message', on: state.waOn, color:'#25D366', toggle: ()=>{ state.waOn=!state.waOn; render(); showToast('WhatsApp '+(state.waOn?'চালু':'বন্ধ')); } },
+  { icon:'ti-truck-delivery', label:'Courier Auto-Book', sub:'Pathao / Steadfast / RedX', on: state.courierOn, color:'#a855f7', toggle: ()=>{ state.courierOn=!state.courierOn; render(); showToast('Auto Courier '+(state.courierOn?'চালু':'বন্ধ')); } },
+  { icon:'ti-chart-bar', label:'Analytics', sub:'Real-time order tracking', on: true, color:'#f59e0b', toggle: null },
+];
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display='block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.style.display='none'; }, 2400);
+}
+
+function tog(on, onClick) {
+  return `<button class="tog ${on?'on':''}" onclick="${onClick}" aria-label="${on?'বন্ধ':'চালু'}"><div class="knob"></div></button>`;
+}
+
+function renderPipeline() {
+  const steps = PIPE_STEPS();
+  const activeCount = steps.filter(s=>s.on).length;
+  const connected = steps.filter(s=>s.on && s.toggle);
+
+  // ===== 3D scene geometry =====
+  // Nodes are placed along a wide elliptical arc on a tilted "floor" plane.
+  const n = steps.length;
+  const radiusX = 134, radiusY = 72;
+  const startAngle = -168, endAngle = -12; // degrees, sweeping left-to-right across the top of the ellipse
+  const pts = steps.map((s,i) => {
+    const t = n>1 ? i/(n-1) : 0;
+    const ang = (startAngle + t*(endAngle-startAngle)) * Math.PI/180;
+    return { x: Math.cos(ang)*radiusX, y: Math.sin(ang)*radiusY, on: s.on, color: s.color };
+  });
+
+  let nodesHtml = '';
+  let beamsHtml = '';
+
+  for (let i=0;i<n-1;i++) {
+    const a = pts[i], b = pts[i+1];
+    const dx = b.x-a.x, dy = b.y-a.y;
+    const len = Math.sqrt(dx*dx+dy*dy);
+    const ang = Math.atan2(dy,dx) * 180/Math.PI;
+    const live = a.on && b.on;
+    const col = live ? a.color : 'rgba(255,255,255,0.18)';
+    beamsHtml += `
+    <div class="beam3d ${live?'live':''}" style="left:${a.x}px;top:${a.y}px;width:${len}px;color:${a.color};transform:rotate(${ang}deg) translateZ(2px);">
+      <div class="beam-base"></div>
+      ${live?`<div class="beam-particle" style="offset-path:path('M0,2 L${len},2');animation-duration:${(1.3 + (i%3)*0.25).toFixed(2)}s;animation-delay:${(i*0.18).toFixed(2)}s;"></div>
+      <div class="beam-particle" style="offset-path:path('M0,2 L${len},2');animation-duration:${(1.3 + (i%3)*0.25).toFixed(2)}s;animation-delay:${(i*0.18+0.7).toFixed(2)}s;"></div>`:''}
+    </div>`;
+  }
+
+  steps.forEach((s,i) => {
+    const p = pts[i];
+    nodesHtml += `
+    <div class="scene3d-node" style="transform:translate3d(${p.x}px,${p.y}px,0);">
+      <div class="node-anchor ${s.on?'on':''}" style="color:${s.color};animation-delay:${(i*0.18).toFixed(2)}s" onclick="${s.toggle?`pipeToggle(${i})`:''}">
+        <div class="node-shadow"></div>
+        <div class="node-glow" style="background:${s.color}"></div>
+        <div class="node-ring2"></div>
+        <div class="node-ring"></div>
+        <div class="node-cube">
+          <div class="node-face front" style="background:${s.on?s.color:'rgba(255,255,255,0.06)'}"></div>
+          <div class="node-face side" style="background:${s.on?s.color:'rgba(255,255,255,0.06)'}"></div>
+          <div class="node-face top" style="background:${s.on?'linear-gradient(145deg,'+s.color+'ee,'+s.color+'aa)':'rgba(255,255,255,0.08)'};color:${s.on?'#fff':'rgba(255,255,255,0.55)'};box-shadow:${s.on?'0 0 18px '+s.color+'88, inset 0 1px 0 rgba(255,255,255,0.35)':'inset 0 1px 0 rgba(255,255,255,0.08)'};">
+            <i class="ti ${s.icon}" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="node-label3d">
+          <span class="nl-name"><span class="nl-dot" style="background:${s.on?s.color:'rgba(255,255,255,0.3)'};box-shadow:${s.on?'0 0 6px '+s.color:'none'}"></span>${s.label}</span>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  let html = `
+  <div class="card" style="padding:12px 12px 14px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div>
+        <div class="card-title"><i class="ti ti-git-branch" aria-hidden="true"></i> Automation Pipeline</div>
+        <div class="card-sub">${activeCount}/${steps.length} steps চালু — ${connected.length} টি connected</div>
+      </div>
+      <span class="badge ${activeCount>=4?'green':'amber'}">${activeCount>=4?'● Running':'◐ Partial'}</span>
+    </div>
+    <div class="scene3d-wrap">
+      <div class="scene3d-stars"></div>
+      <div class="scene3d-hud">
+        <div class="scene3d-hud-chip"><span class="pulse-dot"></span> LIVE PIPELINE</div>
+        <div class="scene3d-hud-chip">${activeCount}/${steps.length} ACTIVE</div>
+      </div>
+      <div class="scene3d-stage">
+        <div class="scene3d-floor"></div>
+        <div class="scene3d-track">
+          ${beamsHtml}
+          ${nodesHtml}
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  html += `<div class="card" style="padding:8px 16px;">`;
+  steps.forEach((s,i) => {
+    const connColor = s.on ? s.color : 'var(--color-border-tertiary)';
+    html += `
+    <div class="pipe-step" style="animation-delay:${i*0.05}s">
+      <div class="pipe-left">
+        <div class="pipe-icon ${s.on?'active':''}" style="color:${s.on?s.color:'var(--color-text-secondary)'};background:${s.on?s.color+'18':'var(--color-background-secondary)'};">
+          <i class="ti ${s.icon}" aria-hidden="true"></i>
+        </div>
+        ${i<steps.length-1?`<div class="pipe-connector" style="background:${s.on?s.color+'50':'var(--color-border-tertiary)'}"></div>`:''}
+      </div>
+      <div class="pipe-body ${s.on?'active':''}" style="${s.on?'border-color:'+s.color+'55':''}" onclick="${s.toggle?`pipeToggle(${i})`:''}">
+        <div>
+          <div class="pname">${s.label}</div>
+          <div class="psub">${s.sub}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge ${s.on?'green':'gray'}">${s.on?'● On':'○ Off'}</span>
+          ${s.toggle ? tog(s.on, `pipeToggle(${i})`) : ''}
+        </div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+function renderOrders() {
+  let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <span style="font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em">Live orders</span>
+    <span class="badge green"><i class="ti ti-circle-dot" style="font-size:11px" aria-hidden="true"></i> ${ORDERS.length} orders</span>
+  </div>`;
+  ORDERS.forEach((o,i) => {
+    const sm = STATUS_META[o.status];
+    const cm = COURIER_META[o.courier];
+    html += `<div class="order-card ${o.fake?'fake':''}" style="animation-delay:${i*0.05}s">
+      ${o.fake?`<div style="display:flex;align-items:center;gap:6px;background:var(--color-background-danger);border-radius:6px;padding:4px 8px;margin-bottom:8px;font-size:11px;color:var(--color-text-danger);">
+        <i class="ti ti-alert-triangle" aria-hidden="true"></i> AI: Suspicious order
+      </div>`:''}
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">${o.name}</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">${o.phone} · ${o.id}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:14px;font-weight:500;color:var(--color-text-info)">${o.amount}</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">${o.time}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="badge ${sm.cls}">${sm.lbl}</span>
+        <span class="badge ${cm.cls}"><i class="ti ti-truck-delivery" style="font-size:11px" aria-hidden="true"></i> ${cm.lbl}</span>
+      </div>
+    </div>`;
+  });
+  return html;
+}
+
+function renderCourier() {
+  let html = `<div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <div class="card-title"><i class="ti ti-truck-delivery" aria-hidden="true"></i> Auto Courier Booking</div>
+      ${tog(state.courierOn, "setState('courierOn',!state.courierOn,'Courier '+(state.courierOn?'বন্ধ':'চালু'))")}
+    </div>
+    <div class="card-sub">Confirmed order → automatically courier book হবে</div>
+  </div>
+  <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Courier select করুন</div>`;
+  COURIERS.forEach(c => {
+    html += `<div class="courier-card ${state.selCourier===c.id?'sel':''}" onclick="state.selCourier='${c.id}';render();showToast('${c.name} selected!')">
+      <div class="courier-logo" style="background:var(--color-background-secondary)">${c.emoji}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">${c.name}</div>
+        <div style="font-size:11px;color:var(--color-text-secondary)">${c.desc}</div>
+      </div>
+      ${state.selCourier===c.id?`<span class="badge blue"><i class="ti ti-check" aria-hidden="true"></i> Selected</span>`:''}
+    </div>`;
+  });
+  html += `<button class="save-btn" onclick="showToast('Courier saved! ✓')"><i class="ti ti-device-floppy" aria-hidden="true"></i> Save করুন</button>`;
+  return html;
+}
+
+function renderSmsWa() {
+  return `
+  <div class="card" style="border-color:var(--color-border-info)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div class="card-title" style="color:var(--color-text-info)"><i class="ti ti-message" aria-hidden="true"></i> SMS Fallback</div>
+      ${tog(state.smsOn, "state.smsOn=!state.smsOn;render();showToast('SMS '+(state.smsOn?'চালু':'বন্ধ'))")}
+    </div>
+    <div class="card-sub" style="margin-bottom:8px">Phone না ধরলে auto SMS যাবে</div>
+    <label style="font-size:11px;color:var(--color-text-secondary);font-weight:500">SMS Message</label>
+    <textarea id="sms-msg" oninput="state.smsMsg=this.value">${state.smsMsg}</textarea>
+    <div style="font-size:10px;color:var(--color-text-secondary);margin-top:4px">{amount} = টাকা · {link} = confirm link</div>
+  </div>
+  <div class="card" style="border-color:var(--color-border-success)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div class="card-title" style="color:var(--color-text-success)"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> WhatsApp Confirm</div>
+      ${tog(state.waOn, "state.waOn=!state.waOn;render();showToast('WhatsApp '+(state.waOn?'চালু':'বন্ধ'))")}
+    </div>
+    <div class="card-sub" style="margin-bottom:8px">Order confirmed হলে WA receipt যাবে</div>
+    <label style="font-size:11px;color:var(--color-text-secondary);font-weight:500">WA Message</label>
+    <textarea id="wa-msg" oninput="state.waMsg=this.value">${state.waMsg}</textarea>
+    <div style="font-size:10px;color:var(--color-text-secondary);margin-top:4px">{amount} = টাকা · {id} = order ID</div>
+  </div>
+  <button class="save-btn" onclick="showToast('SMS/WA saved! ✓')"><i class="ti ti-device-floppy" aria-hidden="true"></i> Save করুন</button>`;
+}
+
+function renderAnalytics() {
+  const stats = [
+    { lbl:'আজকের Revenue', val:'৳৩২,৪৫০', cls:'green' },
+    { lbl:'Total Calls', val:'47', cls:'blue' },
+    { lbl:'Fake Blocked', val:'9', cls:'red' },
+    { lbl:'Success Rate', val:'81%', cls:'amber' },
+  ];
+  let html = `<div class="stat-grid">`;
+  stats.forEach(s => { html += `<div class="stat-card"><div class="stat-val" style="color:var(--color-text-${s.cls})">${s.val}</div><div class="stat-lbl">${s.lbl}</div></div>`; });
+  html += `</div>`;
+  const bars = [30,45,28,52,38,47,61];
+  const days = ['র','স','ব','ব','শ','শ','র'];
+  const maxB = Math.max(...bars);
+  html += `<div class="card"><div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px">Weekly confirmed orders</div>
+    <div class="bar-row">
+      ${bars.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
+        <div class="bar" style="width:100%;height:${Math.round((v/maxB)*52)}px"></div>
+        <span style="font-size:10px;color:var(--color-text-secondary)">${days[i]}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="background:var(--color-background-success);border-color:var(--color-border-success)">
+    <div style="font-size:12px;font-weight:500;color:var(--color-text-success)"><i class="ti ti-trophy" aria-hidden="true"></i> আজকের সাফল্য</div>
+    <div style="font-size:11px;color:var(--color-text-success);margin-top:4px">৯টি fake order বাঁচানো — saved ৳৫,৪০০</div>
+  </div>`;
+  return html;
+}
+
+function renderSettings() {
+  let html = `<div class="card">
+    <div class="card-title" style="margin-bottom:10px"><i class="ti ti-plug" aria-hidden="true"></i> Order Sources</div>`;
+  state.sources.forEach((s,i) => {
+    html += `<div class="source-row">
+      <div class="source-dot" style="background:${s.on?s.color:'var(--color-border-secondary)'}"></div>
+      <div style="flex:1;font-size:13px;color:var(--color-text-primary)">${s.name}</div>
+      <button class="conn-btn" style="background:${s.on?'var(--color-background-danger)':'var(--color-background-success)'};color:${s.on?'var(--color-text-danger)':'var(--color-text-success)'};border-color:${s.on?'var(--color-border-danger)':'var(--color-border-success)'};"
+        onclick="state.sources[${i}].on=!state.sources[${i}].on;render();showToast('${s.name} '+(state.sources[${i}].on?'connected':'disconnected')+'!')">
+        ${s.on?'Disconnect':'Connect'}
+      </button>
+    </div>`;
+  });
+  html += `</div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:10px"><i class="ti ti-phone-call" aria-hidden="true"></i> Call Settings</div>
+    ${[
+      {lbl:'AI Voice', key:'voice', opts:[['bangla_female','বাংলা (মহিলা)'],['bangla_male','বাংলা (পুরুষ)']]},
+      {lbl:'Retry', key:'retry', opts:[['1','১ বার'],['2','২ বার'],['3','৩ বার']]},
+      {lbl:'Delay', key:'delay', opts:[['2','২ মিনিট পর'],['5','৫ মিনিট পর'],['10','১০ মিনিট পর']]},
+    ].map(f=>`<div style="margin-bottom:10px"><label style="font-size:11px;font-weight:500;color:var(--color-text-secondary)">${f.lbl}</label>
+      <select onchange="state['${f.key}']=this.value">${f.opts.map(([v,l])=>`<option value="${v}" ${state[f.key]===v?'selected':''}>${l}</option>`).join('')}</select>
+    </div>`).join('')}
+  </div>
+  <button class="save-btn" onclick="showToast('সব settings saved! ✓')"><i class="ti ti-device-floppy" aria-hidden="true"></i> সব Settings Save করুন</button>`;
+  return html;
+}
+
+function setState(key, val, msg) {
+  state[key] = val;
+  render();
+  if(msg) showToast(msg);
+}
+
+const pipeToggleMap = [null, 'fakeOn','callOn','smsOn','waOn','courierOn', null];
+function pipeToggle(i) {
+  const key = pipeToggleMap[i];
+  if(!key) return;
+  state[key] = !state[key];
+  const steps = PIPE_STEPS();
+  showToast(steps[i].label + ' ' + (state[key]?'চালু':'বন্ধ'));
+  render();
+}
+
+function activeCount() { return PIPE_STEPS().filter(s=>s.on).length; }
+
+function render() {
+  const globalOn = state.callOn && state.smsOn && state.fakeOn;
+  const html = `
+  <div class="header">
+    <div class="logo-circle"><i class="ti ti-phone-call" style="color:#fff;font-size:19px" aria-hidden="true"></i></div>
+    <div>
+      <div class="header-title">COD Automation</div>
+      <div class="header-sub">${activeCount()}/7 steps active</div>
+    </div>
+    <div class="master-toggle">
+      <span>All</span>
+      ${tog(globalOn, "toggleAll()")}
+    </div>
+  </div>
+  <div class="tabs">
+    ${TABS.map(t=>`<button class="tab-btn ${state.tab===t.k?'active':''}" onclick="state.tab='${t.k}';render()">
+      <i class="ti ${t.icon}" aria-hidden="true"></i> ${t.l}
+    </button>`).join('')}
+  </div>
+  <div class="body">
+    ${state.tab==='pipeline'?renderPipeline():''}
+    ${state.tab==='orders'?renderOrders():''}
+    ${state.tab==='courier'?renderCourier():''}
+    ${state.tab==='sms_wa'?renderSmsWa():''}
+    ${state.tab==='analytics'?renderAnalytics():''}
+    ${state.tab==='settings'?renderSettings():''}
+  </div>`;
+  document.getElementById('app').innerHTML = html;
+}
+
+function toggleAll() {
+  const all = state.callOn && state.smsOn && state.fakeOn;
+  state.callOn = state.smsOn = state.fakeOn = state.waOn = state.courierOn = !all;
+  showToast(!all ? 'সব step চালু! 🎉' : 'সব step বন্ধ');
+  render();
+}
+
+render();
+</script>
