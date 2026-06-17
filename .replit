@@ -1,0 +1,68 @@
+modules = ["nodejs-24", "python-3.11", "postgresql-16"]
+[nix]
+channel = "stable-25_05"
+
+[agent]
+expertMode = true
+stack = "BEST_EFFORT_FALLBACK"
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Backend API"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "PORT=5000 BASE_PATH=/ pnpm --filter @workspace/web-app run dev"
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow]]
+name = "Backend API"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --filter @workspace/api-server run dev"
+waitForPort = 8080
+
+[[ports]]
+localPort = 5000
+externalPort = 5000
+
+[[ports]]
+localPort = 8080
+externalPort = 80
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 120000
+
+[userenv]
+
+[userenv.shared]
+WEBHOOK_VERIFY_TOKEN = "velqo_secret_2024"
+NODE_ENV = "development"
+GOOGLE_CLIENT_ID = "762051315509-ei6kuhs5fv5n666tuq18mtcd8ce8vtem.apps.googleusercontent.com"
+GOOGLE_CLIENT_SECRET = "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"
+GOOGLE_REDIRECT_URI = "https://9efa8aff-559c-4515-9f13-58c6ac75debf-00-6vcjz00r3rzf.sisko.replit.dev/api/youtube/callback"

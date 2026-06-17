@@ -1,0 +1,88 @@
+Login ও Register কাজ করছে না।
+Sign In button চাপলে কিছু হয় না,
+Google/Facebook button ও কাজ করে না।
+সব fix করো।
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. LOGIN FIX
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+POST /api/auth/login route check করো:
+- Console এ error আছে কিনা দেখো
+- Database connection ঠিক আছে কিনা
+- bcrypt দিয়ে password compare হচ্ছে কিনা
+- JWT token return হচ্ছে কিনা
+- CORS error আছে কিনা
+
+Frontend এ Sign In button এ 
+console.log যোগ করো:
+const handleLogin = async () => {
+  console.log('Login attempt:', email);
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    console.log('Response:', data);
+    if (data.token) {
+      localStorage.setItem('token', data.token);
+      window.location.href = '/dashboard';
+    } else {
+      alert(data.message || 'Login failed');
+    }
+  } catch(err) {
+    console.error('Login error:', err);
+    alert('Server error: ' + err.message);
+  }
+};
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. REGISTER FIX
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+POST /api/auth/register route check করো:
+- users table আছে কিনা database এ
+- Password hashing কাজ করছে কিনা
+- Duplicate email error handle হচ্ছে কিনা
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. GOOGLE LOGIN FIX
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Google button এ GOOGLE_CLIENT_ID 
+আছে কিনা check করো।
+না থাকলে button টা hide করো এবং
+"Coming soon" দেখাও।
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. FACEBOOK LOGIN FIX  
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Facebook button এ FACEBOOK_APP_ID
+আছে কিনা check করো।
+না থাকলে button টা hide করো।
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. DATABASE CHECK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Shell এ run করো:
+psql $DATABASE_URL -c "SELECT * FROM users LIMIT 5;"
+
+Table না থাকলে create করো:
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255),
+  email VARCHAR(255) UNIQUE NOT NULL,
+  phone VARCHAR(20),
+  password VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. TEST USER বানাও
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+একটা test user insert করো যাতে 
+আমি login test করতে পারি:
+Email: test@velqo.com
+Password: test123
+
+সব fix করার পর বলো কোন email 
+আর password দিয়ে login করব।

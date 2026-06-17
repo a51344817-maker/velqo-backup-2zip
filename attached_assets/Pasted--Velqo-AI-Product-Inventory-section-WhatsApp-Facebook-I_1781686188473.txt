@@ -1,0 +1,204 @@
+আমার Velqo AI তে একটা নতুন 
+"Product & Inventory" section 
+বানাও যেটা WhatsApp, Facebook, 
+Instagram এর সাথে connect হবে।
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. SIDEBAR এ যোগ করো
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Sidebar এ নতুন item:
+📦 Products & Stock
+/products route বানাও
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. PRODUCT DASHBOARD UI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+৪টা tab বানাও:
+
+TAB 1: Products
+- Product list table:
+  নাম, ছবি, দাম, রং, সাইজ, 
+  stock quantity, category
+- Add Product form:
+  • Product নাম (বাংলা/English)
+  • ছবি upload
+  • দাম input
+  • রং (multiple: লাল, নীল, সবুজ...)
+  • সাইজ (S/M/L/XL/XXL)
+  • Stock quantity
+  • Category (শার্ট/প্যান্ট/কামিজ...)
+- CSV import button
+- Search/filter
+
+TAB 2: Stock Management  
+- কোন product কত আছে
+- Stock কমে গেলে red alert
+- Stock update করা যাবে
+- Low stock (৫ এর কম) warning
+- Out of stock mark করা যাবে
+
+TAB 3: AI Connect
+- ৩টা toggle:
+  ✅ WhatsApp AI Reply
+  ✅ Facebook AI Reply  
+  ✅ Instagram AI Reply
+- এই toggle চালু থাকলে 
+  customer message করলে 
+  AI product database দেখে 
+  automatically জবাব দেবে
+
+TAB 4: Order Inbox
+- WhatsApp/FB/Instagram থেকে 
+  আসা সব order এক জায়গায়
+- Customer নাম, product, 
+  দাম, address, status
+- Confirm/Cancel button
+- Courier booking button
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. AI SMART REPLY ENGINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WhatsApp/Facebook/Instagram এ 
+customer message আসলে:
+
+// api-server/src/ai-product-reply.ts
+export async function 
+smartProductReply(
+  message: string, 
+  platform: string
+) {
+  // Database থেকে সব product আনো
+  const products = await db.query(
+    `SELECT name, price, colors, 
+     sizes, stock, category, 
+     description 
+     FROM products 
+     WHERE user_id = $1`,
+    [userId]
+  );
+  
+  const productList = products.rows
+    .map(p => 
+      `${p.name}: দাম ৳${p.price}, 
+       রং: ${p.colors}, 
+       সাইজ: ${p.sizes}, 
+       স্টক: ${p.stock > 0 ? 
+         p.stock + "টি আছে" : 
+         "শেষ"}`
+    ).join("\n");
+
+  const response = await fetch(
+    "https://api.anthropic.com/v1/messages",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: `তুমি একটি 
+online shop এর AI assistant। 
+নিচের product list দেখে 
+customer এর প্রশ্নের উত্তর দাও।
+সবসময় বাংলায় কথা বলো।
+স্বাভাবিকভাবে কথা বলো।
+দাম, রং, স্টক সঠিকভাবে বলো।
+Order নিতে চাইলে নাম, ঠিকানা, 
+ফোন নম্বর চাও।
+
+আমাদের Products:
+${productList}`,
+        messages: [
+          { 
+            role: "user", 
+            content: message 
+          }
+        ]
+      })
+    }
+  );
+  
+  const data = await response.json();
+  return data.content[0].text;
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. ORDER AUTO-CAPTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Customer যদি order দিতে চায়:
+AI নাম, ঠিকানা, ফোন collect করবে
+তারপর automatically orders 
+table এ save করবে
+Owner কে WhatsApp notification 
+যাবে নতুন order এর জন্য
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. DATABASE TABLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CREATE TABLE IF NOT EXISTS 
+products (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER,
+  name VARCHAR(255),
+  name_bn VARCHAR(255),
+  price DECIMAL(10,2),
+  colors TEXT[],
+  sizes TEXT[],
+  stock INTEGER DEFAULT 0,
+  category VARCHAR(100),
+  description TEXT,
+  image_url TEXT,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS
+ai_orders (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER,
+  platform VARCHAR(50),
+  customer_name VARCHAR(255),
+  customer_phone VARCHAR(20),
+  customer_address TEXT,
+  product_name VARCHAR(255),
+  quantity INTEGER,
+  total_price DECIMAL(10,2),
+  status VARCHAR(50) 
+    DEFAULT 'pending',
+  conversation_id TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. WHATSAPP CONNECT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+whatsapp.ts এ incoming message 
+handler এ যোগ করো:
+
+if (productAIEnabled) {
+  const reply = await 
+    smartProductReply(
+      messageText, "whatsapp"
+    );
+  await sock.sendMessage(
+    sender, { text: reply }
+  );
+  
+  // Order detect হলে save
+  if (reply.includes("নাম") || 
+      reply.includes("ঠিকানা")) {
+    // order collection mode on
+  }
+}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. DESIGN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Velqo purple/cyan dark theme
+Product card এ ছবি দেখাবে
+Stock badge: সবুজ = আছে, 
+লাল = শেষ, হলুদ = কম
+Platform badge দেখাবে কোথা 
+থেকে order এসেছে
+(WhatsApp/FB/Instagram icon)
