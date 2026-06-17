@@ -546,6 +546,7 @@ export default function ProductInventoryDashboard() {
                             <span key={f} style={{ background:"rgba(34,197,94,.08)", color:"#4ade80", border:"1px solid rgba(34,197,94,.2)", borderRadius:20, padding:"2px 9px", fontSize:9, fontWeight:700 }}>✓ {f}</span>
                           ))}
                           <span style={{ background:"rgba(139,92,246,.12)", color:"#c4b5fd", border:"1px solid rgba(139,92,246,.3)", borderRadius:20, padding:"2px 9px", fontSize:9, fontWeight:700 }}>📷 ছবি দেখে product চিনবে</span>
+                          <span style={{ background:"rgba(56,189,248,.1)", color:"#38bdf8", border:"1px solid rgba(56,189,248,.25)", borderRadius:20, padding:"2px 9px", fontSize:9, fontWeight:700 }}>🖼️ product ছবি WhatsApp এ পাঠাবে</span>
                         </div>
                       )}
                     </div>
@@ -568,8 +569,8 @@ export default function ProductInventoryDashboard() {
                 💬 AI Reply Preview — এইভাবে উত্তর দেবে
               </div>
               {[
-                { q:"আপনার শার্টের দাম কত?", a:`আমাদের কাছে বর্তমানে ${products.filter(p=>p.category==="শার্ট").length}টি শার্ট আছে:\n🔹 কটন শার্ট — ৳450 (লাল, নীল, সাদা | S-XL)\n🔹 পোলো শার্ট — ৳550 (সাদা, নীল, কালো | S-XL)\n\nকোনটা পছন্দ হলে রং ও সাইজ জানান 😊` },
-                { q:"কামিজ স্টকে আছে?", a:`হ্যাঁ ভাই, কামিজ সেট আছে! 🎉\n✅ কামিজ সেট — ৳1,200\n📦 বর্তমান stock: মাত্র ${products.find(p=>p.category==="কামিজ")?.stock||4}টি বাকি\n\nরং: গোলাপী, সবুজ, হলুদ\nসাইজ: S, M, L, XL, XXL\n\nঅর্ডার দিতে চাইলে আপনার নাম ও ঠিকানা দিন 📍` },
+                { q:"আপনার শার্টের দাম কত?", a:`আমাদের কাছে বর্তমানে ${products.filter(p=>p.category==="শার্ট").length}টি শার্ট আছে:\n🔹 কটন শার্ট — ৳450 (লাল, নীল, সাদা | S-XL)\n🔹 পোলো শার্ট — ৳550 (সাদা, নীল, কালো | S-XL)\n\n⬆️ (product ছবি স্বয়ংক্রিয়ভাবে পাঠানো হয়)\n\nকোনটা পছন্দ হলে রং ও সাইজ জানান 😊` },
+                { q:"[ছবি পাঠায়] এই জামা আছে?", a:`ছবিটা দেখলাম! এটা কটন শার্টের মতো মনে হচ্ছে 🎉\n\n⬆️ (product ছবি + দাম স্বয়ংক্রিয়ভাবে পাঠানো হয়)\n\n✅ কটন শার্ট — ৳450\nরং: লাল, নীল, সাদা\nসাইজ: S, M, L, XL\n\nঅর্ডার দিতে নাম ও ঠিকানা দিন 📍` },
       ].map((ex,i)=>(
                 <div key={i} style={{ marginBottom:i===0?12:0 }}>
                   <div style={{ display:"flex", gap:8, justifyContent:"flex-end", marginBottom:6 }}>
