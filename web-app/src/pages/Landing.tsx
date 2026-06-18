@@ -593,29 +593,56 @@ export default function Landing() {
         @keyframes step-icon-pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.85; } }
         @keyframes line-glow { 0% { background-position: -100% 0; } 100% { background-position: 200% 0; } }
         @keyframes step-particle-drift { 0% { transform: translateY(60px) scale(0); opacity: 0; } 15% { opacity: 0.6; } 85% { opacity: 0.6; } 100% { transform: translateY(-60px) scale(1); opacity: 0; } }
+
+        /* ── Premium hero ring animations ── */
+        @keyframes hero-ring-1 { to { transform: rotate(360deg); } }
+        @keyframes hero-ring-2 { to { transform: rotate(-360deg); } }
+        @keyframes hero-ring-3 { 0%,100%{transform:rotate(0deg) scale(1);opacity:0.3} 50%{transform:rotate(180deg) scale(1.02);opacity:0.55} }
+        @keyframes hero-glow-breathe { 0%,100%{opacity:0.55;transform:scale(1)} 50%{opacity:0.9;transform:scale(1.06)} }
+        @keyframes hero-scan { 0%{top:-5%;opacity:0} 10%{opacity:0.6} 90%{opacity:0.6} 100%{top:105%;opacity:0} }
+        @keyframes holo-orb { 0%,100%{transform:translateY(0) scale(1);opacity:0.5} 50%{transform:translateY(-16px) scale(1.1);opacity:0.8} }
+
+        /* ── Text & hero ── */
         .hero-gradient-text { background: linear-gradient(90deg, #ffffff, #c4b5fd, #60a5fa, #00d4ff, #ffffff); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradient-shift 4s linear infinite; }
-        .feature-card { transition: all 0.3s ease; cursor: pointer; }
-        .feature-card:hover { transform: translateY(-6px); border-color: rgba(139,92,246,0.6) !important; box-shadow: 0 0 30px rgba(139,92,246,0.2) !important; }
+
+        /* ── Feature cards ── */
+        .feature-card { transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.35s ease, border-color 0.35s ease; cursor: pointer; }
+
+        /* ── Plan cards ── */
         .plan-card { transition: all 0.3s; }
-        .plan-card:hover { transform: translateY(-4px); }
+        .plan-card:hover { transform: translateY(-6px); }
+
+        /* ── Review cards ── */
         .review-card { transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease; }
         .review-card:hover { border-color: rgba(139,92,246,0.7) !important; box-shadow: 0 0 28px rgba(139,92,246,0.3) !important; transform: translateY(-3px); }
         @keyframes review-fade-in { 0% { opacity: 0; transform: scale(0.94) translateY(10px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
         .review-fade-in { animation: review-fade-in 0.35s ease forwards; }
-        .nav-link { color: #a0a0c0; text-decoration: none; font-size: 14px; transition: color 0.2s; }
+
+        /* ── Nav links ── */
+        .nav-link { color: #a0a0c0; text-decoration: none; font-size: 14px; transition: color 0.2s; position: relative; }
+        .nav-link::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:1px; background:linear-gradient(90deg,#7c3aed,#00d4ff); transition: width 0.3s ease; }
         .nav-link:hover { color: white; }
+        .nav-link:hover::after { width: 100%; }
+
+        /* ── Integration chips ── */
         .integration-chip { transition: all 0.25s ease; }
         .integration-chip:hover { transform: scale(1.08) translateY(-2px); box-shadow: 0 0 22px var(--glow-color, rgba(139,92,246,0.5)) !important; border-color: var(--glow-color, rgba(139,92,246,0.6)) !important; }
         @keyframes slide-in-left { 0% { opacity: 0; transform: translateX(-32px); } 100% { opacity: 1; transform: translateX(0); } }
         .integration-slide-in { animation: slide-in-left 0.5s ease forwards; opacity: 0; }
+
+        /* ── Step cards ── */
         .step-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
-        .step-card:hover { transform: scale(1.05) !important; }
+        .step-card:hover { transform: scale(1.05) !important; box-shadow: 0 20px 60px rgba(0,0,0,0.4) !important; }
         .step-icon-pulse { animation: step-icon-pulse 3s ease-in-out infinite; }
         .step-line-glow { background: linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.1) 20%, rgba(139,92,246,0.8) 50%, rgba(6,182,212,0.8) 70%, transparent 100%); background-size: 200% 100%; animation: line-glow 2.5s linear infinite; }
+
+        /* ── Orbital badge premium glass ── */
+        .orbital-badge { transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease !important; }
+        .orbital-badge:hover { transform: translate(-50%,-50%) scale(1.12) !important; }
       `}</style>
 
       {/* NAV */}
-      <nav style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(10,10,15,0.85)", backdropFilter: "blur(16px)", borderBottom: "1px solid rgba(139,92,246,0.12)", padding: "0 32px", display: "flex", alignItems: "center", height: 64 }}>
+      <nav style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(8,8,14,0.88)", backdropFilter: "blur(24px) saturate(180%)", borderBottom: "1px solid rgba(139,92,246,0.0)", padding: "0 32px", display: "flex", alignItems: "center", height: 64, boxShadow: "0 1px 0 rgba(139,92,246,0.18), 0 4px 24px rgba(0,0,0,0.4)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flex: 1 }}>
           <img src={logoImg} alt="Velqo AI 2.0" style={{ width: 36, height: 36, borderRadius: "50%", objectFit: "cover", border: "2px solid rgba(139,92,246,0.5)" }} />
           <span style={{ fontWeight: 800, fontSize: 20, color: "white" }}>Velqo <span style={{ color: "#a78bfa" }}>AI 2.0</span></span>
@@ -658,8 +685,12 @@ export default function Landing() {
       {/* HERO */}
       <section style={{ position: "relative", minHeight: "90vh", display: "flex", alignItems: "center", overflow: "hidden" }}>
         <Particles />
-        <div style={{ position: "absolute", top: "20%", left: "10%", width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, rgba(109,40,217,0.12) 0%, transparent 70%)", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", top: "30%", right: "5%", width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%)", pointerEvents: "none" }} />
+        {/* Cinematic background atmosphere */}
+        <div style={{ position: "absolute", top: "15%", left: "5%", width: 640, height: 640, borderRadius: "50%", background: "radial-gradient(circle, rgba(109,40,217,0.18) 0%, rgba(79,70,229,0.06) 50%, transparent 70%)", pointerEvents: "none", animation: "ambient-pulse 8s ease-in-out infinite" }} />
+        <div style={{ position: "absolute", top: "25%", right: "0%", width: 500, height: 500, borderRadius: "50%", background: "radial-gradient(circle, rgba(0,212,255,0.12) 0%, rgba(6,182,212,0.04) 50%, transparent 70%)", pointerEvents: "none", animation: "ambient-pulse 11s ease-in-out 2s infinite" }} />
+        <div style={{ position: "absolute", bottom: "10%", left: "40%", width: 360, height: 360, borderRadius: "50%", background: "radial-gradient(circle, rgba(168,85,247,0.1) 0%, transparent 70%)", pointerEvents: "none", animation: "ambient-pulse 14s ease-in-out 4s infinite" }} />
+        {/* Fine dot mesh overlay */}
+        <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(rgba(139,92,246,0.08) 1px, transparent 1px)", backgroundSize: "28px 28px", pointerEvents: "none", opacity: 0.7 }} />
         <div style={{ position: "relative", zIndex: 10, maxWidth: 1200, margin: "0 auto", padding: "80px 32px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "center" }}>
           <div>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(139,92,246,0.12)", border: "1px solid rgba(139,92,246,0.3)", borderRadius: 100, padding: "6px 16px", marginBottom: 24 }}>
@@ -687,17 +718,37 @@ export default function Landing() {
             </div>
           </div>
 
-          <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
-            <div style={{ position: "relative", width: 320, height: 320 }}>
-              <div style={{ position: "absolute", inset: -20, borderRadius: "50%", border: "2px solid rgba(139,92,246,0.2)", animation: "spin-slow 20s linear infinite" }} />
-              <div style={{ position: "absolute", inset: -40, borderRadius: "50%", border: "1px solid rgba(0,212,255,0.1)", animation: "spin-slow 30s linear infinite reverse" }} />
-              <div style={{ width: "100%", height: "100%", borderRadius: "50%", overflow: "hidden", border: "3px solid rgba(139,92,246,0.5)", boxShadow: "0 0 60px rgba(139,92,246,0.4), 0 0 120px rgba(139,92,246,0.15)", animation: "float 6s ease-in-out infinite" }}>
-                <img src={robotImg} alt="Velqo AI Robot" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              </div>
-              {/* Orbit ring */}
-              <div style={{ position: "absolute", left: -10, top: -10, width: 340, height: 340, borderRadius: "50%", border: "1px dashed rgba(139,92,246,0.18)", pointerEvents: "none" }} />
+          <div style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center" }}>
+            {/* Ambient background glow — behind everything */}
+            <div style={{ position: "absolute", width: 480, height: 480, borderRadius: "50%", background: "radial-gradient(circle, rgba(109,40,217,0.22) 0%, rgba(0,212,255,0.06) 55%, transparent 75%)", pointerEvents: "none", animation: "hero-glow-breathe 5s ease-in-out infinite" }} />
 
-              {/* 6 orbital badges — 60° apart, R=170 from center (160,160) */}
+            <div style={{ position: "relative", width: 320, height: 320 }}>
+
+              {/* Outer slow ring — new */}
+              <div style={{ position: "absolute", inset: -60, borderRadius: "50%", border: "1px solid rgba(0,212,255,0.12)", animation: "hero-ring-1 45s linear infinite", pointerEvents: "none" }}>
+                {/* Ring dot accent */}
+                <div style={{ position: "absolute", top: "4px", left: "50%", transform: "translateX(-50%)", width: 6, height: 6, borderRadius: "50%", background: "rgba(0,212,255,0.7)", boxShadow: "0 0 10px rgba(0,212,255,0.9)" }} />
+              </div>
+
+              {/* Middle ring — upgraded */}
+              <div style={{ position: "absolute", inset: -20, borderRadius: "50%", border: "1.5px solid rgba(139,92,246,0.35)", animation: "hero-ring-1 22s linear infinite", pointerEvents: "none" }}>
+                <div style={{ position: "absolute", top: "3px", left: "50%", transform: "translateX(-50%)", width: 5, height: 5, borderRadius: "50%", background: "#a78bfa", boxShadow: "0 0 10px #a78bfa" }} />
+              </div>
+
+              {/* Inner counter-rotate ring — upgraded */}
+              <div style={{ position: "absolute", inset: -38, borderRadius: "50%", border: "1px dashed rgba(139,92,246,0.22)", animation: "hero-ring-2 32s linear infinite", pointerEvents: "none" }} />
+
+              {/* Robot image — premium frame */}
+              <div style={{ width: "100%", height: "100%", borderRadius: "50%", overflow: "hidden", border: "2px solid rgba(139,92,246,0.55)", boxShadow: "0 0 70px rgba(139,92,246,0.5), 0 0 140px rgba(139,92,246,0.18), 0 0 30px rgba(0,212,255,0.12), inset 0 0 0 1px rgba(255,255,255,0.06)", animation: "float 6s ease-in-out infinite", position: "relative" }}>
+                <img src={robotImg} alt="Velqo AI Robot" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                {/* Scan line effect */}
+                <div style={{ position: "absolute", left: 0, right: 0, height: "2px", background: "linear-gradient(90deg, transparent, rgba(0,212,255,0.6), transparent)", animation: "hero-scan 4s linear infinite", pointerEvents: "none" }} />
+              </div>
+
+              {/* Dashed orbit ring */}
+              <div style={{ position: "absolute", left: -10, top: -10, width: 340, height: 340, borderRadius: "50%", border: "1px dashed rgba(139,92,246,0.14)", pointerEvents: "none" }} />
+
+              {/* 6 orbital badges — same positions/routes, premium glass styling */}
               {[
                 { label: "WhatsApp",  color: "#25D366", icon: "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",                                              path: "/whatsapp",  left: 160, top:  -10 },
                 { label: "Facebook",  color: "#1877F2", icon: "https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg",                            path: "/facebook",  left: 307, top:   75 },
@@ -706,25 +757,26 @@ export default function Landing() {
                 { label: "TikTok",    color: "#69C9D0", icon: "https://cdn-icons-png.flaticon.com/512/3046/3046121.png",                                                        path: "/tiktok",    left:  13, top:  245 },
                 { label: "YouTube",   color: "#FF0000", icon: "https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg",                    path: "/youtube",   left:  13, top:   75 },
               ].map((b, i) => (
-                <button key={b.label} onClick={() => navigate(b.path)} style={{
+                <button key={b.label} onClick={() => navigate(b.path)} className="orbital-badge" style={{
                   position: "absolute",
                   left: b.left,
                   top: b.top,
                   transform: "translate(-50%, -50%)",
-                  background: "rgba(8,8,18,0.92)",
-                  border: `1px solid ${b.color}55`,
-                  borderRadius: 12,
-                  padding: "7px 13px",
-                  display: "flex", alignItems: "center", gap: 7,
-                  boxShadow: `0 0 18px ${b.color}35, 0 0 40px ${b.color}12, inset 0 0 20px rgba(0,0,0,0.3)`,
+                  background: `linear-gradient(135deg, rgba(8,8,20,0.92) 0%, rgba(8,8,20,0.85) 100%)`,
+                  border: `1px solid ${b.color}70`,
+                  borderRadius: 14,
+                  padding: "8px 15px",
+                  display: "flex", alignItems: "center", gap: 8,
+                  boxShadow: `0 0 22px ${b.color}45, 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08)`,
                   cursor: "pointer", color: "white", fontSize: 12, fontWeight: 700,
                   animation: `float ${4.8 + i * 0.45}s ease-in-out ${i * 0.38}s infinite`,
-                  backdropFilter: "blur(10px)",
+                  backdropFilter: "blur(20px) saturate(160%)",
+                  WebkitBackdropFilter: "blur(20px) saturate(160%)",
                   whiteSpace: "nowrap",
                   zIndex: 5,
-                  letterSpacing: "0.02em",
+                  letterSpacing: "0.03em",
                 }}>
-                  <img src={b.icon} alt={b.label} style={{ width: 17, height: 17, objectFit: "contain" }} />
+                  <img src={b.icon} alt={b.label} style={{ width: 18, height: 18, objectFit: "contain", filter: `drop-shadow(0 0 4px ${b.color}80)` }} />
                   {b.label}
                 </button>
               ))}
@@ -734,9 +786,13 @@ export default function Landing() {
       </section>
 
       {/* STATS */}
-      <section ref={statsRef} style={{ padding: "40px 32px", borderTop: "1px solid rgba(139,92,246,0.1)", borderBottom: "1px solid rgba(139,92,246,0.1)", background: "rgba(15,15,26,0.6)" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 32, textAlign: "center" }}>
-          {stats.map(s => <StatCard key={s.label} {...s} trigger={statsVisible} />)}
+      <section ref={statsRef} style={{ padding: "48px 32px", borderTop: "1px solid rgba(139,92,246,0.12)", borderBottom: "1px solid rgba(139,92,246,0.08)", background: "linear-gradient(180deg, rgba(12,12,22,0.8) 0%, rgba(8,8,16,0.95) 100%)", backdropFilter: "blur(12px)" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 20, textAlign: "center" }}>
+          {stats.map(s => (
+            <div key={s.label} className="stat-glass">
+              <StatCard {...s} trigger={statsVisible} />
+            </div>
+          ))}
         </div>
       </section>
 

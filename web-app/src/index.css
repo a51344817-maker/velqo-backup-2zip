@@ -283,8 +283,8 @@
   .blob {
     position: absolute;
     border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.15;
+    filter: blur(90px);
+    opacity: 0.22;
     animation: blobFloat ease-in-out infinite;
   }
 
@@ -324,6 +324,102 @@
     z-index: 0;
     pointer-events: none;
   }
+}
+
+/* ─── Premium additions ────────────────────────────────────── */
+@keyframes shimmer-move {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+@keyframes glow-breathe {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50%       { opacity: 0.85; transform: scale(1.06); }
+}
+@keyframes holo-drift {
+  0%   { transform: translateY(0)   rotate(0deg); opacity: 0.35; }
+  50%  { transform: translateY(-12px) rotate(180deg); opacity: 0.65; }
+  100% { transform: translateY(0)   rotate(360deg); opacity: 0.35; }
+}
+@keyframes ring-spin-slow  { to { transform: rotate(360deg); } }
+@keyframes ring-spin-rev   { to { transform: rotate(-360deg); } }
+@keyframes badge-float {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0px);    }
+  50%       { transform: translate(-50%, -50%) translateY(-8px);   }
+}
+@keyframes ambient-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1);    }
+  50%       { opacity: 0.6; transform: scale(1.08); }
+}
+@keyframes scan-line {
+  0%   { top: -10%; }
+  100% { top: 110%; }
+}
+
+/* Glass premium */
+.glass-premium {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Premium feature card hover */
+.feature-card {
+  position: relative;
+  overflow: hidden;
+}
+.feature-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+  transform: skewX(-12deg);
+  transition: none;
+  pointer-events: none;
+}
+.feature-card:hover::after {
+  animation: shimmer-move 0.75s ease forwards;
+}
+.feature-card:hover {
+  transform: translateY(-10px) scale(1.015) !important;
+  box-shadow: 0 28px 80px rgba(139,92,246,0.28), 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06) !important;
+  border-color: rgba(139,92,246,0.55) !important;
+}
+
+/* Premium nav glow line */
+.nav-premium-border {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.5) 30%, rgba(0,212,255,0.4) 70%, transparent 100%);
+}
+
+/* Stat glass card */
+.stat-glass {
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(139,92,246,0.15);
+  border-radius: 16px;
+  padding: 24px 20px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.stat-glass:hover {
+  border-color: rgba(139,92,246,0.4);
+  box-shadow: 0 0 24px rgba(139,92,246,0.12);
+}
+
+/* Section label pill */
+.section-label {
+  display: inline-block;
+  background: rgba(139,92,246,0.08);
+  border: 1px solid rgba(139,92,246,0.3);
+  border-radius: 100px;
+  padding: 5px 20px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #a78bfa;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
 }
 
 /* ─── Dots Loader ──────────────────────────────────────────── */

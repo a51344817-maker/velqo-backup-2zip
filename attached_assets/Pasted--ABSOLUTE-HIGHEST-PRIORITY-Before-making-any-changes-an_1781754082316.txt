@@ -1,0 +1,230 @@
+🚨 ABSOLUTE HIGHEST PRIORITY
+
+Before making any changes, analyze the entire website carefully.
+
+DO NOT remove, replace, regenerate, rename, reorder, rewrite, hide, simplify, or modify ANY existing:
+
+- Features Section
+- Free Tools Section
+- Services Section
+- Pricing Section
+- Navigation
+- Footer
+- Cards
+- Content
+- Buttons
+- Links
+- Forms
+- Tool Names
+- Feature Names
+- User Flows
+- API Integrations
+- Business Logic
+- Functionality
+
+These sections are LOCKED and READ-ONLY.
+
+Preserve 100% of all existing features, tools, content, structure, and functionality.
+
+Only improve visual design and user experience.
+
+====================================================
+
+MISSION
+
+Transform this website into a world-class premium AI platform that feels like the quality level of Apple, OpenAI, Tesla, NVIDIA, Stripe, and a high-end futuristic SaaS company.
+
+The website must immediately create a premium first impression and feel valuable, trustworthy, intelligent, modern, realistic, and technologically advanced.
+
+====================================================
+
+DESIGN DIRECTION
+
+Create a clean, luxury, futuristic design.
+
+Avoid:
+- Cartoon style
+- Cheap effects
+- Overloaded animations
+- Gaming-style UI
+- Excessive neon
+- Visual clutter
+
+Focus on:
+- Realism
+- Elegance
+- Simplicity
+- Premium quality
+- Professional appearance
+
+====================================================
+
+HERO SECTION
+
+Keep all existing text, buttons, and functionality exactly the same.
+
+Upgrade visuals only:
+
+- Hyper-realistic AI assistant
+- Realistic futuristic humanoid robot
+- Cinematic technology environment
+- Floating holographic interface elements
+- Realistic lighting and reflections
+- Volumetric light effects
+- Premium depth and shadows
+- Professional AI atmosphere
+- High-end visual storytelling
+
+The hero section should create an immediate WOW effect.
+
+====================================================
+
+PREMIUM UI SYSTEM
+
+Implement:
+
+- Glassmorphism
+- Soft holographic accents
+- Premium gradients
+- Luxury spacing
+- Refined shadows
+- Layered depth
+- Crystal-clear UI
+- Modern enterprise styling
+
+Every section should feel polished and expensive.
+
+====================================================
+
+ANIMATION SYSTEM
+
+Use premium, smooth, modern animations:
+
+- Scroll reveal animations
+- Smooth fade transitions
+- Elegant slide effects
+- Card hover interactions
+- Subtle parallax motion
+- Animated gradients
+- Floating ambient elements
+- Micro-interactions
+- Smooth page transitions
+
+Animations must be elegant and professional.
+
+Never excessive.
+
+====================================================
+
+REALISTIC 3D DEPTH
+
+Add realistic depth through:
+
+- Layered components
+- Floating glass cards
+- Soft perspective effects
+- Realistic shadows
+- Premium visual hierarchy
+
+Avoid flashy or unrealistic 3D effects.
+
+====================================================
+
+BACKGROUND EXPERIENCE
+
+Create a subtle futuristic atmosphere using:
+
+- Soft animated particles
+- Neural network patterns
+- Ambient motion
+- Dynamic gradients
+- Energy-inspired visual elements
+
+Keep everything lightweight and elegant.
+
+====================================================
+
+TYPOGRAPHY
+
+Upgrade typography with:
+
+- Premium modern fonts
+- Better hierarchy
+- Luxury spacing
+- Improved readability
+- Elegant text animations
+
+====================================================
+
+CARDS & COMPONENTS
+
+KEEP ALL EXISTING CARDS.
+
+DO NOT CHANGE CONTENT.
+
+Only improve:
+
+- Glass effects
+- Premium shadows
+- Hover effects
+- Spacing
+- Depth
+- Smooth transitions
+
+====================================================
+
+COLOR SYSTEM
+
+Primary:
+- Deep Space Black
+- Midnight Navy
+
+Accent:
+- Electric Blue
+- Premium Purple
+- Soft Cyan Glow
+
+Use balanced, professional contrast.
+
+====================================================
+
+MOBILE-FIRST OPTIMIZATION
+
+Highest priority:
+
+- Perfect mobile responsiveness
+- Fast loading
+- Smooth performance
+- Touch-friendly interactions
+- Lightweight animations
+- Excellent readability
+
+The website must look exceptional on both mobile and desktop.
+
+====================================================
+
+PERFORMANCE
+
+Maintain excellent performance.
+
+Use GPU-optimized animations.
+
+Avoid heavy visual effects that reduce speed.
+
+Preserve fast loading times.
+
+====================================================
+
+FINAL RULE
+
+Do not touch Features Section.
+Do not touch Free Tools Section.
+Do not touch Services Section.
+Do not touch Existing Content.
+Do not touch Existing Functionality.
+
+Preserve everything exactly as it is.
+
+Only upgrade the visual quality, realism, animations, premium appearance, depth, responsiveness, and futuristic user experience.
+
+The final result should look like a multi-million-dollar AI company website while keeping 100% of the current features, tools, content, and functionality unchanged.
