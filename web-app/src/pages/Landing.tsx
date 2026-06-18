@@ -720,7 +720,7 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* ── PREMIUM HERO VISUAL ── */}
+          {/* ════ PREMIUM AI VISUAL — Human + Robot + Holographic Hub ════ */}
           <div
             ref={heroVisualRef}
             onMouseMove={e => {
@@ -729,191 +729,347 @@ export default function Landing() {
               setHeroMouse({ x: ((e.clientX - r.left) / r.width - 0.5) * 2, y: ((e.clientY - r.top) / r.height - 0.5) * 2 });
             }}
             onMouseLeave={() => setHeroMouse({ x: 0, y: 0 })}
-            style={{ position: "relative", width: "100%", height: 580, display: "flex", alignItems: "center", justifyContent: "center" }}
+            style={{ position: "relative", width: "100%", height: 600, display: "flex", alignItems: "center", justifyContent: "center" }}
           >
 
-            {/* ── LAYER 0 — Deep bg: Hex grid (slowest parallax) ── */}
-            <div style={{ position: "absolute", inset: 0, transform: `translate(${heroMouse.x * 7}px, ${heroMouse.y * 7}px)`, transition: "transform 0.5s ease-out", pointerEvents: "none" }}>
-              <svg width="100%" height="100%" style={{ opacity: 0.07 }}>
-                <defs>
-                  <pattern id="hexgrid" x="0" y="0" width="46" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(0)">
-                    <polygon points="23,2 44,13 44,35 23,46 2,35 2,13" fill="none" stroke="#8b5cf6" strokeWidth="0.6"/>
-                  </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#hexgrid)"/>
-              </svg>
-            </div>
+            {/* ── Orbit ring tracks ── */}
+            <div className="orbit-track" style={{ width: 380, height: 380 }}/>
+            <div className="orbit-track" style={{ width: 496, height: 496, borderColor: "rgba(0,212,255,0.07)" }}/>
 
-            {/* ── LAYER 1 — Mid bg: arc rings (medium parallax) ── */}
-            <div style={{ position: "absolute", width: 520, height: 520, transform: `translate(${heroMouse.x * 14}px, ${heroMouse.y * 14}px)`, transition: "transform 0.4s ease-out", pointerEvents: "none" }}>
-              <svg width="520" height="520" viewBox="0 0 520 520">
-                {[240, 210, 180, 150].map((r, i) => (
-                  <circle key={r} cx="260" cy="260" r={r} fill="none"
-                    stroke={i % 2 === 0 ? "rgba(139,92,246,0.12)" : "rgba(0,212,255,0.07)"}
-                    strokeWidth="1" strokeDasharray={i % 2 === 0 ? "4 8" : "2 6"}/>
-                ))}
-                {[0,45,90,135,180,225,270,315].map(a => (
-                  <line key={a} x1="260" y1="260"
-                    x2={260 + Math.cos(a * Math.PI / 180) * 240}
-                    y2={260 + Math.sin(a * Math.PI / 180) * 240}
-                    stroke="rgba(139,92,246,0.05)" strokeWidth="1"/>
-                ))}
-              </svg>
-            </div>
-
-            {/* ── LAYER 2 — Ambient glow pulse (behind device) ── */}
-            <div style={{ position: "absolute", width: 340, height: 440, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(109,40,217,0.35) 0%, rgba(0,212,255,0.08) 55%, transparent 80%)", filter: "blur(40px)", animation: "hero-glow-breathe 4s ease-in-out infinite", pointerEvents: "none" }} />
-
-            {/* ── LAYER 3 — Main centerpiece: 3D holographic device ── */}
-            <div style={{
-              position: "relative",
-              width: 280, height: 380,
-              transform: `perspective(1400px) rotateX(${-heroMouse.y * 7}deg) rotateY(${heroMouse.x * 7}deg) translateZ(0)`,
-              transition: "transform 0.15s ease-out",
-              transformStyle: "preserve-3d",
-              zIndex: 10,
+            {/* ══ SVG SCENE: AI Human + Robot + Holographic Hub ══ */}
+            <svg viewBox="0 0 540 540" width="100%" height="100%" style={{
+              position: "absolute", overflow: "visible",
+              transform: `translate(${heroMouse.x * 6}px, ${heroMouse.y * 6}px)`,
+              transition: "transform 0.5s ease-out",
             }}>
-              {/* Glass device frame */}
-              <div style={{
-                width: "100%", height: "100%", borderRadius: 24,
-                background: "linear-gradient(160deg, rgba(20,12,45,0.96) 0%, rgba(8,8,22,0.98) 100%)",
-                border: "1px solid rgba(139,92,246,0.5)",
-                boxShadow: `0 0 0 1px rgba(255,255,255,0.06) inset, 0 0 80px rgba(109,40,217,0.5), 0 0 160px rgba(109,40,217,0.2), 0 40px 80px rgba(0,0,0,0.7)`,
-                overflow: "hidden", position: "relative",
-              }}>
-                {/* Top chrome bar */}
-                <div style={{ padding: "10px 14px", background: "rgba(255,255,255,0.035)", borderBottom: "1px solid rgba(255,255,255,0.07)", display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
-                  {["#ff5f57","#febc2e","#28c840"].map(c => (
-                    <div key={c} style={{ width: 8, height: 8, borderRadius: "50%", background: c, boxShadow: `0 0 6px ${c}80` }}/>
-                  ))}
-                  <div style={{ flex: 1, textAlign: "center", fontSize: 10, color: "rgba(139,92,246,0.6)", fontFamily: "monospace", letterSpacing: "0.08em" }}>velqo.ai · neural-interface</div>
-                </div>
+              <defs>
+                <radialGradient id="hgHuman" cx="50%" cy="35%" r="70%">
+                  <stop offset="0%" stopColor="rgba(139,92,246,0.6)"/>
+                  <stop offset="100%" stopColor="rgba(60,20,120,0)"/>
+                </radialGradient>
+                <radialGradient id="hgRobot" cx="50%" cy="35%" r="70%">
+                  <stop offset="0%" stopColor="rgba(0,212,255,0.55)"/>
+                  <stop offset="100%" stopColor="rgba(0,60,120,0)"/>
+                </radialGradient>
+                <radialGradient id="hgHubGlass" cx="50%" cy="28%" r="80%">
+                  <stop offset="0%" stopColor="rgba(26,12,62,0.97)"/>
+                  <stop offset="100%" stopColor="rgba(4,3,14,0.98)"/>
+                </radialGradient>
+                <radialGradient id="hgCore" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="white"/>
+                  <stop offset="40%" stopColor="rgba(200,180,255,0.9)"/>
+                  <stop offset="100%" stopColor="rgba(109,40,217,0)"/>
+                </radialGradient>
+                <linearGradient id="hgRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#8b5cf6"/>
+                  <stop offset="50%" stopColor="#00d4ff"/>
+                  <stop offset="100%" stopColor="#8b5cf6"/>
+                </linearGradient>
+                <linearGradient id="hgScan" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="transparent"/>
+                  <stop offset="40%" stopColor="rgba(0,212,255,0.75)"/>
+                  <stop offset="60%" stopColor="rgba(139,92,246,0.55)"/>
+                  <stop offset="100%" stopColor="transparent"/>
+                </linearGradient>
+                <filter id="hfBlur4"><feGaussianBlur stdDeviation="4"/></filter>
+                <filter id="hfBlur14"><feGaussianBlur stdDeviation="14"/></filter>
+                <filter id="hfBlur22"><feGaussianBlur stdDeviation="22"/></filter>
+                <filter id="hfCoreDot"><feGaussianBlur stdDeviation="3"/></filter>
+                <pattern id="hpHex" x="0" y="0" width="46" height="40" patternUnits="userSpaceOnUse">
+                  <polygon points="23,1 45,12 45,34 23,45 1,34 1,12" fill="none" stroke="#7c3aed" strokeWidth="0.5"/>
+                </pattern>
+                <clipPath id="hubClip"><circle cx="270" cy="255" r="67"/></clipPath>
+              </defs>
 
-                {/* Robot image area */}
-                <div style={{ position: "relative", height: "calc(100% - 38px)", overflow: "hidden" }}>
-                  <img src={robotImg} alt="Velqo AI" style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.88) contrast(1.12) saturate(1.1)" }}/>
+              {/* Hex background */}
+              <rect width="540" height="540" fill="url(#hpHex)" opacity="0.055"/>
 
-                  {/* Cinematic color grade overlay */}
-                  <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(109,40,217,0.08) 0%, transparent 40%, rgba(8,8,22,0.75) 100%)", mixBlendMode: "multiply" }}/>
+              {/* Volumetric ambient glows */}
+              <ellipse cx="148" cy="250" rx="120" ry="168" fill="url(#hgHuman)" filter="url(#hfBlur22)" opacity="0.85"/>
+              <ellipse cx="392" cy="250" rx="120" ry="168" fill="url(#hgRobot)"  filter="url(#hfBlur22)" opacity="0.85"/>
+              <ellipse cx="270" cy="252" rx="108" ry="108" fill="rgba(109,40,217,0.18)" filter="url(#hfBlur22)"/>
 
-                  {/* Horizontal scan line */}
-                  <div style={{ position: "absolute", left: 0, right: 0, height: 2, background: "linear-gradient(90deg, transparent 0%, rgba(0,212,255,0.8) 40%, rgba(139,92,246,0.6) 60%, transparent 100%)", animation: "hero-scan 3.5s linear infinite", pointerEvents: "none" }}/>
+              {/* Neural lines: hub → orbital positions */}
+              {[0,60,120,180,240,300].map(a => {
+                const rad = (a - 90) * Math.PI / 180;
+                const orb = a % 120 === 0 ? 190 : 248;
+                return <line key={`nn-${a}`}
+                  x1="270" y1="255"
+                  x2={270 + Math.cos(rad) * orb}
+                  y2={255 + Math.sin(rad) * orb}
+                  stroke={a % 120 === 0 ? "rgba(139,92,246,0.13)" : "rgba(0,212,255,0.09)"}
+                  strokeWidth="1" strokeDasharray="3 8"/>;
+              })}
 
-                  {/* Bottom HUD overlay */}
-                  <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 14px", background: "linear-gradient(0deg, rgba(8,8,22,0.95) 0%, transparent 100%)" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-                      <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#22c55e", boxShadow: "0 0 8px #22c55e", animation: "hero-glow-breathe 1.5s ease-in-out infinite" }}/>
-                      <span style={{ fontSize: 9, color: "#22c55e", fontFamily: "monospace", letterSpacing: "0.1em", fontWeight: 700 }}>AI SYSTEM ACTIVE</span>
-                    </div>
-                    <div style={{ height: 3, background: "rgba(255,255,255,0.08)", borderRadius: 2, overflow: "hidden" }}>
-                      <div style={{ height: "100%", width: "78%", background: "linear-gradient(90deg, #7c3aed, #00d4ff)", borderRadius: 2, animation: "holo-drift 4s ease-in-out infinite" }}/>
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
-                      <span style={{ fontSize: 9, color: "rgba(255,255,255,0.3)", fontFamily: "monospace" }}>NEURAL · 78%</span>
-                      <span style={{ fontSize: 9, color: "rgba(0,212,255,0.6)", fontFamily: "monospace" }}>99.9% UPTIME</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              {/* ═══ AI HUMAN ASSISTANT (LEFT) ═══ */}
+              <g transform="translate(148, 250)">
+                <ellipse cx="0" cy="-15" rx="52" ry="118" fill="url(#hgHuman)" filter="url(#hfBlur14)" opacity="0.55"/>
+                {/* Neural halo */}
+                <circle cx="0" cy="-96" r="35" fill="none" stroke="rgba(139,92,246,0.2)" strokeWidth="1" strokeDasharray="3 7"/>
+                {/* Head */}
+                <ellipse cx="0" cy="-96" rx="25" ry="29" fill="rgba(12,5,38,0.95)" stroke="rgba(139,92,246,0.7)" strokeWidth="1.5"/>
+                <ellipse cx="-7" cy="-106" rx="9" ry="6" fill="rgba(255,255,255,0.04)"/>
+                {/* Forehead AI chip */}
+                <rect x="-9" y="-112" width="18" height="11" rx="3" fill="rgba(0,212,255,0.08)" stroke="rgba(0,212,255,0.65)" strokeWidth="0.75"/>
+                <line x1="-5" y1="-107" x2="5" y2="-107" stroke="rgba(0,212,255,0.65)" strokeWidth="0.75"/>
+                <circle cx="0" cy="-109" r="1.5" fill="rgba(0,212,255,0.95)"/>
+                {/* Eyes */}
+                <rect x="-14" y="-104" width="11" height="5.5" rx="2.5" fill="rgba(0,212,255,0.1)" stroke="rgba(0,212,255,0.9)" strokeWidth="0.75"/>
+                <rect x="3"   y="-104" width="11" height="5.5" rx="2.5" fill="rgba(0,212,255,0.1)" stroke="rgba(0,212,255,0.9)" strokeWidth="0.75"/>
+                <rect x="-12" y="-103" width="6" height="2.5" rx="1" fill="rgba(0,212,255,1)"/>
+                <rect x="5"   y="-103" width="6" height="2.5" rx="1" fill="rgba(0,212,255,1)"/>
+                <path d="M-8,-84 Q0,-79 8,-84" fill="none" stroke="rgba(139,92,246,0.5)" strokeWidth="1" strokeLinecap="round"/>
+                {/* Neck */}
+                <rect x="-9" y="-67" width="18" height="15" rx="7" fill="rgba(42,20,95,0.85)" stroke="rgba(139,92,246,0.35)" strokeWidth="0.5"/>
+                {/* Body */}
+                <path d="M-29,-53 Q-34,-14 -31,66 L31,66 Q34,-14 29,-53 Q18,-61 0,-61 Q-18,-61 -29,-53 Z" fill="rgba(34,16,92,0.88)" stroke="rgba(139,92,246,0.35)" strokeWidth="0.75"/>
+                <path d="M-29,-53 Q-34,-14 -31,66 L-27,66 Q-30,-14 -25,-53 Z" fill="rgba(139,92,246,0.07)"/>
+                {/* Lapels */}
+                <path d="M-10,-53 L0,-38 L10,-53" fill="rgba(0,0,0,0.3)" stroke="rgba(139,92,246,0.3)" strokeWidth="0.5"/>
+                <path d="M-6,-53 L0,-42 L6,-53" fill="rgba(255,255,255,0.05)"/>
+                {/* Chest badge */}
+                <circle cx="0" cy="-23" r="10" fill="rgba(0,212,255,0.06)" stroke="rgba(0,212,255,0.65)" strokeWidth="1"/>
+                <circle cx="0" cy="-23" r="4.5" fill="rgba(0,212,255,0.8)"/>
+                <circle cx="0" cy="-23" r="1.8" fill="white"/>
+                <line x1="-19" y1="-9" x2="-11" y2="-9" stroke="rgba(139,92,246,0.35)" strokeWidth="0.5"/>
+                <line x1="11"  y1="-9" x2="19"  y2="-9" stroke="rgba(139,92,246,0.35)" strokeWidth="0.5"/>
+                {/* Arms */}
+                <path d="M-29,-51 Q-50,-30 -52,14" stroke="rgba(28,12,82,0.95)" strokeWidth="15" fill="none" strokeLinecap="round"/>
+                <path d="M-29,-51 Q-50,-30 -52,14" stroke="rgba(139,92,246,0.27)" strokeWidth="16" fill="none" strokeLinecap="round"/>
+                <path d="M29,-51  Q52,-26  56,18"  stroke="rgba(28,12,82,0.95)" strokeWidth="15" fill="none" strokeLinecap="round"/>
+                <path d="M29,-51  Q52,-26  56,18"  stroke="rgba(139,92,246,0.27)" strokeWidth="16" fill="none" strokeLinecap="round"/>
+                {/* Holo display right hand */}
+                <rect x="48" y="12" width="46" height="28" rx="5" fill="rgba(0,212,255,0.04)" stroke="rgba(0,212,255,0.58)" strokeWidth="0.75"/>
+                <line x1="53" y1="18" x2="89" y2="18" stroke="rgba(0,212,255,0.58)" strokeWidth="0.75"/>
+                <line x1="53" y1="22" x2="80" y2="22" stroke="rgba(0,212,255,0.4)"  strokeWidth="0.75"/>
+                <line x1="53" y1="26" x2="86" y2="26" stroke="rgba(0,212,255,0.28)" strokeWidth="0.75"/>
+                {[0,6,12,18,24].map((x,i) => <rect key={x} x={54+x} y={30-(i%3===1?6:i%3===2?9:4)} width="4" height={i%3===1?6:i%3===2?9:4} rx="1" fill={`rgba(0,212,255,${0.35+i*0.12})`}/>)}
+                {/* Legs */}
+                <path d="M-14,66 Q-15,104 -14,138" stroke="rgba(20,8,62,0.97)" strokeWidth="20" fill="none" strokeLinecap="round"/>
+                <path d="M14,66  Q15,104  14,138"  stroke="rgba(20,8,62,0.97)" strokeWidth="20" fill="none" strokeLinecap="round"/>
+                <path d="M-14,66 Q-15,104 -14,138" stroke="rgba(139,92,246,0.18)" strokeWidth="21" fill="none" strokeLinecap="round"/>
+                <path d="M14,66  Q15,104  14,138"  stroke="rgba(139,92,246,0.18)" strokeWidth="21" fill="none" strokeLinecap="round"/>
+                <circle cx="-14" cy="102" r="6" fill="rgba(0,0,0,0.5)" stroke="rgba(139,92,246,0.45)" strokeWidth="0.75"/>
+                <circle cx="14"  cy="102" r="6" fill="rgba(0,0,0,0.5)" stroke="rgba(139,92,246,0.45)" strokeWidth="0.75"/>
+                <ellipse cx="-14" cy="140" rx="15" ry="6.5" fill="rgba(14,5,48,0.97)" stroke="rgba(139,92,246,0.4)" strokeWidth="0.75"/>
+                <ellipse cx="14"  cy="140" rx="15" ry="6.5" fill="rgba(14,5,48,0.97)" stroke="rgba(139,92,246,0.4)" strokeWidth="0.75"/>
+                <ellipse cx="0" cy="150" rx="46" ry="6" fill="rgba(139,92,246,0.1)" filter="url(#hfBlur4)"/>
+              </g>
 
-              {/* Device ground shadow */}
-              <div style={{ position: "absolute", bottom: -24, left: "8%", right: "8%", height: 30, background: "rgba(109,40,217,0.4)", filter: "blur(18px)", borderRadius: "50%", pointerEvents: "none" }}/>
-            </div>
+              {/* ═══ FUTURISTIC ROBOT / ANDROID (RIGHT) ═══ */}
+              <g transform="translate(392, 250)">
+                <ellipse cx="0" cy="-14" rx="56" ry="125" fill="url(#hgRobot)" filter="url(#hfBlur14)" opacity="0.52"/>
+                {/* Main antenna */}
+                <line x1="0"   y1="-118" x2="0"   y2="-136" stroke="rgba(0,212,255,0.9)"  strokeWidth="1.5" strokeLinecap="round"/>
+                <circle cx="0" cy="-139" r="4.5" fill="rgba(0,212,255,1)" filter="url(#hfCoreDot)"/>
+                <circle cx="0" cy="-139" r="2"   fill="white"/>
+                <line x1="-15" y1="-118" x2="-23" y2="-133" stroke="rgba(0,212,255,0.5)" strokeWidth="1" strokeLinecap="round"/>
+                <circle cx="-25" cy="-136" r="3" fill="rgba(0,212,255,0.8)"/>
+                <line x1="15"  y1="-118" x2="23"  y2="-133" stroke="rgba(0,212,255,0.5)" strokeWidth="1" strokeLinecap="round"/>
+                <circle cx="25"  cy="-136" r="3" fill="rgba(0,212,255,0.8)"/>
+                {/* Head block */}
+                <rect x="-27" y="-118" width="54" height="52" rx="9" fill="rgba(3,9,30,0.97)" stroke="rgba(0,212,255,0.7)" strokeWidth="1.5"/>
+                <rect x="-27" y="-118" width="11" height="3" fill="rgba(0,212,255,0.85)"/>
+                <rect x="16"  y="-118" width="11" height="3" fill="rgba(0,212,255,0.85)"/>
+                <rect x="-27" y="-70"  width="11" height="3" fill="rgba(0,212,255,0.55)"/>
+                <rect x="16"  y="-70"  width="11" height="3" fill="rgba(0,212,255,0.55)"/>
+                {/* Visor */}
+                <rect x="-21" y="-112" width="42" height="24" rx="4" fill="rgba(0,3,20,0.97)" stroke="rgba(0,212,255,0.3)" strokeWidth="0.75"/>
+                <line x1="-17" y1="-106" x2="17"  y2="-106" stroke="rgba(0,212,255,0.9)"  strokeWidth="1.5" strokeLinecap="round"/>
+                <line x1="-17" y1="-102" x2="11"  y2="-102" stroke="rgba(0,212,255,0.55)" strokeWidth="1"   strokeLinecap="round"/>
+                <line x1="-17" y1="-98"  x2="15"  y2="-98"  stroke="rgba(0,212,255,0.7)"  strokeWidth="1"   strokeLinecap="round"/>
+                <line x1="-17" y1="-94"  x2="8"   y2="-94"  stroke="rgba(0,212,255,0.4)"  strokeWidth="1"   strokeLinecap="round"/>
+                <circle cx="-8"  cy="-104" r="5" fill="rgba(0,212,255,0.08)" stroke="rgba(0,212,255,0.9)" strokeWidth="0.75"/>
+                <circle cx="8"   cy="-104" r="5" fill="rgba(0,212,255,0.08)" stroke="rgba(0,212,255,0.9)" strokeWidth="0.75"/>
+                <circle cx="-8"  cy="-104" r="2" fill="rgba(0,212,255,1)"/>
+                <circle cx="8"   cy="-104" r="2" fill="rgba(0,212,255,1)"/>
+                {/* Head side panels */}
+                <rect x="-31" y="-108" width="5" height="20" rx="2" fill="rgba(0,212,255,0.14)" stroke="rgba(0,212,255,0.48)" strokeWidth="0.5"/>
+                <rect x="26"  y="-108" width="5" height="20" rx="2" fill="rgba(0,212,255,0.14)" stroke="rgba(0,212,255,0.48)" strokeWidth="0.5"/>
+                {/* Neck */}
+                <rect x="-11" y="-66" width="22" height="16" rx="5" fill="rgba(0,212,255,0.07)" stroke="rgba(0,212,255,0.48)" strokeWidth="0.75"/>
+                <line x1="-7" y1="-62" x2="7" y2="-62" stroke="rgba(0,212,255,0.35)" strokeWidth="1"/>
+                <line x1="-7" y1="-58" x2="7" y2="-58" stroke="rgba(0,212,255,0.22)" strokeWidth="1"/>
+                {/* Shoulders */}
+                <path d="M-27,-50 L-42,-40 L-40,2 L-27,2 Z" fill="rgba(3,12,40,0.97)" stroke="rgba(0,212,255,0.44)" strokeWidth="0.75"/>
+                <path d="M27,-50  L42,-40  L40,2  L27,2  Z" fill="rgba(3,12,40,0.97)" stroke="rgba(0,212,255,0.44)" strokeWidth="0.75"/>
+                <circle cx="-35" cy="-44" r="8" fill="rgba(0,212,255,0.1)" stroke="rgba(0,212,255,0.7)" strokeWidth="1"/>
+                <circle cx="-35" cy="-44" r="3" fill="rgba(0,212,255,0.75)"/>
+                <circle cx="35"  cy="-44" r="8" fill="rgba(0,212,255,0.1)" stroke="rgba(0,212,255,0.7)" strokeWidth="1"/>
+                <circle cx="35"  cy="-44" r="3" fill="rgba(0,212,255,0.75)"/>
+                {/* Chest */}
+                <path d="M-27,-50 L-30,70 L30,70 L27,-50 Z" fill="rgba(3,9,28,0.97)" stroke="rgba(0,212,255,0.3)" strokeWidth="0.75"/>
+                <rect x="-22" y="-46" width="44" height="38" rx="6" fill="rgba(0,0,0,0.62)" stroke="rgba(0,212,255,0.4)" strokeWidth="0.75"/>
+                <line x1="-18" y1="-38" x2="-7" y2="-38" stroke="rgba(0,212,255,0.65)" strokeWidth="0.75"/>
+                <line x1="-7"  y1="-38" x2="-7" y2="-30" stroke="rgba(0,212,255,0.65)" strokeWidth="0.75"/>
+                <circle cx="10" cy="-30" r="7"  fill="rgba(0,212,255,0.1)"  stroke="rgba(0,212,255,0.85)" strokeWidth="1"/>
+                <circle cx="10" cy="-30" r="3"  fill="rgba(0,212,255,0.95)"/>
+                <circle cx="10" cy="-30" r="1.2" fill="white"/>
+                <line x1="-18" y1="-20" x2="5"  y2="-20" stroke="rgba(139,92,246,0.58)" strokeWidth="0.75"/>
+                <line x1="-18" y1="-16" x2="19" y2="-16" stroke="rgba(139,92,246,0.4)"  strokeWidth="0.75"/>
+                <line x1="-18" y1="-12" x2="10" y2="-12" stroke="rgba(0,212,255,0.3)"   strokeWidth="0.75"/>
+                {/* Arms */}
+                <path d="M-41,-40 Q-60,-20 -58,20" stroke="rgba(3,9,28,0.97)" strokeWidth="14" fill="none" strokeLinecap="round"/>
+                <path d="M-41,-40 Q-60,-20 -58,20" stroke="rgba(0,212,255,0.22)" strokeWidth="15" fill="none" strokeLinecap="round"/>
+                <circle cx="-56" cy="-8" r="6.5" fill="rgba(0,212,255,0.12)" stroke="rgba(0,212,255,0.58)" strokeWidth="0.75"/>
+                <circle cx="-56" cy="-8" r="2.5" fill="rgba(0,212,255,0.65)"/>
+                <path d="M41,-40  Q60,-18  58,22"  stroke="rgba(3,9,28,0.97)" strokeWidth="14" fill="none" strokeLinecap="round"/>
+                <path d="M41,-40  Q60,-18  58,22"  stroke="rgba(0,212,255,0.22)" strokeWidth="15" fill="none" strokeLinecap="round"/>
+                <circle cx="56"  cy="-6"  r="6.5" fill="rgba(0,212,255,0.12)" stroke="rgba(0,212,255,0.58)" strokeWidth="0.75"/>
+                <circle cx="56"  cy="-6"  r="2.5" fill="rgba(0,212,255,0.65)"/>
+                {/* Left hand display */}
+                <rect x="-92" y="12" width="34" height="22" rx="4" fill="rgba(139,92,246,0.05)" stroke="rgba(139,92,246,0.58)" strokeWidth="0.75"/>
+                <line x1="-88" y1="18" x2="-62" y2="18" stroke="rgba(139,92,246,0.65)" strokeWidth="0.75"/>
+                <line x1="-88" y1="22" x2="-72" y2="22" stroke="rgba(139,92,246,0.42)" strokeWidth="0.75"/>
+                <circle cx="-86" cy="29" r="2" fill="rgba(34,197,94,0.9)"/>
+                <circle cx="-80" cy="29" r="2" fill="rgba(0,212,255,0.9)"/>
+                <circle cx="-74" cy="29" r="2" fill="rgba(139,92,246,0.9)"/>
+                {/* Legs */}
+                <rect x="-27" y="70" width="21" height="68" rx="7" fill="rgba(3,9,28,0.97)" stroke="rgba(0,212,255,0.32)" strokeWidth="0.75"/>
+                <rect x="6"   y="70" width="21" height="68" rx="7" fill="rgba(3,9,28,0.97)" stroke="rgba(0,212,255,0.32)" strokeWidth="0.75"/>
+                <rect x="-27" y="70" width="6"  height="68" rx="4" fill="rgba(0,212,255,0.04)"/>
+                <rect x="6"   y="70" width="6"  height="68" rx="4" fill="rgba(0,212,255,0.04)"/>
+                <circle cx="-16" cy="104" r="7.5" fill="rgba(0,212,255,0.1)" stroke="rgba(0,212,255,0.58)" strokeWidth="0.75"/>
+                <circle cx="-16" cy="104" r="3"   fill="rgba(0,212,255,0.65)"/>
+                <circle cx="16"  cy="104" r="7.5" fill="rgba(0,212,255,0.1)" stroke="rgba(0,212,255,0.58)" strokeWidth="0.75"/>
+                <circle cx="16"  cy="104" r="3"   fill="rgba(0,212,255,0.65)"/>
+                <rect x="-31" y="134" width="28" height="12" rx="5" fill="rgba(2,5,22,0.98)" stroke="rgba(0,212,255,0.45)" strokeWidth="0.75"/>
+                <rect x="3"   y="134" width="28" height="12" rx="5" fill="rgba(2,5,22,0.98)" stroke="rgba(0,212,255,0.45)" strokeWidth="0.75"/>
+                <ellipse cx="0" cy="150" rx="50" ry="7" fill="rgba(0,212,255,0.09)" filter="url(#hfBlur4)"/>
+              </g>
 
-            {/* ── LAYER 4 — Floating holographic info panels ── */}
+              {/* ═══ CENTRAL HOLOGRAPHIC HUB ═══ */}
+              <g transform="translate(270, 255)">
+                {/* Hub ambient glow */}
+                <circle cx="0" cy="0" r="108" fill="rgba(109,40,217,0.14)" filter="url(#hfBlur22)"/>
 
-            {/* Panel A: Neural Activity — top left */}
-            <div style={{
-              position: "absolute", top: 48, left: 0,
-              transform: `translate(${heroMouse.x * -22}px, ${heroMouse.y * -18}px)`,
-              transition: "transform 0.25s ease-out",
-              background: "rgba(8,5,25,0.88)", backdropFilter: "blur(24px) saturate(160%)",
-              border: "1px solid rgba(139,92,246,0.4)", borderRadius: 16,
-              padding: "12px 15px", zIndex: 20, minWidth: 148,
-              boxShadow: "0 8px 32px rgba(0,0,0,0.55), 0 0 20px rgba(139,92,246,0.15), inset 0 1px 0 rgba(255,255,255,0.07)",
-              animation: "float 8s ease-in-out infinite",
-            }}>
-              <div style={{ fontSize: 9, color: "#a78bfa", fontWeight: 700, letterSpacing: "0.1em", marginBottom: 8 }}>⚡ NEURAL ACTIVITY</div>
-              <div style={{ display: "flex", gap: 3, alignItems: "flex-end", height: 28 }}>
-                {[6,10,8,16,11,20,14,22,12,18,15,20].map((h, i) => (
-                  <div key={i} style={{ flex: 1, height: h, borderRadius: 2, background: `linear-gradient(180deg, rgba(139,92,246,${0.5 + h / 40}) 0%, rgba(0,212,255,${0.3 + h / 50}) 100%)`, animation: `step-icon-pulse ${1.8 + i * 0.12}s ease-in-out ${i * 0.08}s infinite` }}/>
+                {/* Outer dashed ring — slow CW */}
+                <g>
+                  <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="60s" repeatCount="indefinite"/>
+                  <circle cx="0" cy="0" r="110" fill="none" stroke="rgba(139,92,246,0.16)" strokeWidth="1" strokeDasharray="7 14"/>
+                  <circle cx="110" cy="0" r="3.5" fill="rgba(139,92,246,0.65)"/>
+                </g>
+                {/* Gradient ring — CW */}
+                <g>
+                  <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="26s" repeatCount="indefinite"/>
+                  <circle cx="0" cy="0" r="93" fill="none" stroke="url(#hgRingGrad)" strokeWidth="2.5" strokeDasharray="24 10"/>
+                  <circle cx="93"  cy="0" r="5.5" fill="#00d4ff" filter="url(#hfCoreDot)"/>
+                  <circle cx="-93" cy="0" r="4"   fill="#8b5cf6"/>
+                </g>
+                {/* Data arc — CCW, 98% */}
+                <g>
+                  <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="-360 0 0" dur="20s" repeatCount="indefinite"/>
+                  <circle cx="0" cy="0" r="79" fill="none" stroke="rgba(0,212,255,0.48)" strokeWidth="2.5"
+                    strokeDasharray="487 496" transform="rotate(-90)"/>
+                  <circle cx="0" cy="-79" r="4.5" fill="rgba(0,212,255,1)" filter="url(#hfCoreDot)"/>
+                </g>
+                {/* Hub glass core */}
+                <circle cx="0" cy="0" r="69" fill="url(#hgHubGlass)" stroke="rgba(139,92,246,0.58)" strokeWidth="1.5"/>
+                <circle cx="0" cy="0" r="69" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="1"/>
+                {/* Hub scan line */}
+                <rect x="-66" y="-1.5" width="132" height="3" fill="url(#hgScan)" clipPath="url(#hubClip)">
+                  <animateTransform attributeName="transform" type="translate" from="0 -64" to="0 64" dur="3s" repeatCount="indefinite"/>
+                </rect>
+                {/* Inner rings */}
+                <circle cx="0" cy="0" r="56" fill="none" stroke="rgba(139,92,246,0.12)" strokeWidth="0.75" strokeDasharray="2 5"/>
+                <circle cx="0" cy="0" r="40" fill="none" stroke="rgba(0,212,255,0.1)"   strokeWidth="0.75"/>
+                {/* Radial spokes */}
+                {[0,60,120,180,240,300].map(a => (
+                  <line key={`sp-${a}`}
+                    x1={Math.cos(a*Math.PI/180)*26} y1={Math.sin(a*Math.PI/180)*26}
+                    x2={Math.cos(a*Math.PI/180)*60} y2={Math.sin(a*Math.PI/180)*60}
+                    stroke="rgba(139,92,246,0.14)" strokeWidth="0.75"/>
                 ))}
-              </div>
-              <div style={{ marginTop: 7, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: 11, color: "white", fontWeight: 800 }}>50K+</span>
-                <span style={{ fontSize: 9, color: "#22c55e", fontWeight: 600, letterSpacing: "0.06em" }}>USERS</span>
-              </div>
-            </div>
+                {/* Data nodes */}
+                {[0,60,120,180,240,300].map((a,i) => (
+                  <circle key={`nd-${a}`}
+                    cx={Math.cos(a*Math.PI/180)*53}
+                    cy={Math.sin(a*Math.PI/180)*53}
+                    r="4.5"
+                    fill={i%2===0 ? "rgba(139,92,246,0.65)" : "rgba(0,212,255,0.65)"}
+                    stroke={i%2===0 ? "rgba(139,92,246,1)" : "rgba(0,212,255,1)"}
+                    strokeWidth="0.75"/>
+                ))}
+                {/* Hub label */}
+                <text x="0" y="63" textAnchor="middle" fill="rgba(139,92,246,0.62)" fontSize="7.5" fontFamily="monospace" letterSpacing="2.5" fontWeight="700">VELQO · AI · CORE</text>
+                {/* Central neural orb */}
+                <circle cx="0" cy="0" r="25" fill="rgba(109,40,217,0.28)" filter="url(#hfCoreDot)"/>
+                <circle cx="0" cy="0" r="18" fill="rgba(12,5,38,0.96)"/>
+                <circle cx="0" cy="0" r="13" fill="url(#hgCore)" opacity="0.9"/>
+                <circle cx="0" cy="0" r="5"  fill="white" opacity="0.92"/>
+              </g>
+            </svg>
 
-            {/* Panel B: Connected networks — bottom right */}
-            <div style={{
-              position: "absolute", bottom: 72, right: 0,
-              transform: `translate(${heroMouse.x * 22}px, ${heroMouse.y * 18}px)`,
-              transition: "transform 0.25s ease-out",
-              background: "rgba(4,10,28,0.88)", backdropFilter: "blur(24px) saturate(160%)",
-              border: "1px solid rgba(0,212,255,0.35)", borderRadius: 16,
-              padding: "12px 15px", zIndex: 20, minWidth: 140,
-              boxShadow: "0 8px 32px rgba(0,0,0,0.55), 0 0 20px rgba(0,212,255,0.1), inset 0 1px 0 rgba(255,255,255,0.06)",
-              animation: "float 10s ease-in-out 1.8s infinite",
-            }}>
-              <div style={{ fontSize: 9, color: "#00d4ff", fontWeight: 700, letterSpacing: "0.1em", marginBottom: 8 }}>🔗 CONNECTED</div>
-              {[{ n: "WhatsApp", c: "#25D366" }, { n: "Facebook", c: "#1877F2" }, { n: "Instagram", c: "#E1306C" }].map(({ n, c }) => (
-                <div key={n} style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 5 }}>
-                  <div style={{ width: 5, height: 5, borderRadius: "50%", background: c, boxShadow: `0 0 7px ${c}`, flexShrink: 0 }}/>
-                  <span style={{ fontSize: 10, color: "rgba(255,255,255,0.75)", fontWeight: 500 }}>{n}</span>
-                  <div style={{ marginLeft: "auto", fontSize: 9, color: "#22c55e", fontWeight: 700 }}>●</div>
-                </div>
-              ))}
-            </div>
-
-            {/* ── LAYER 5 — 6 platform badges, hexagonal arrangement ── */}
+            {/* ══ ORBITAL BADGE BUTTONS ══ */}
             {[
-              { label: "WhatsApp",  color: "#25D366", icon: "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",                                           path: "/whatsapp",  ox:  0,   oy: -230, delay: 0 },
-              { label: "Facebook",  color: "#1877F2", icon: "https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg",                         path: "/facebook",  ox:  200, oy: -120, delay: 0.6 },
-              { label: "Instagram", color: "#E1306C", icon: "https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png",                                     path: "/instagram", ox:  205, oy:  110, delay: 1.2 },
-              { label: "Telegram",  color: "#2AABEE", icon: "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",                                      path: "/telegram",  ox:  0,   oy:  240, delay: 1.8 },
-              { label: "TikTok",    color: "#69C9D0", icon: "https://cdn-icons-png.flaticon.com/512/3046/3046121.png",                                                    path: "/tiktok",    ox: -205, oy:  110, delay: 2.4 },
-              { label: "YouTube",   color: "#FF0000", icon: "https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg",                 path: "/youtube",   ox: -200, oy: -120, delay: 3.0 },
-            ].map((b, i) => (
-              <button key={b.label} onClick={() => navigate(b.path)} style={{
-                position: "absolute",
-                left: `calc(50% + ${b.ox}px)`,
-                top: `calc(50% + ${b.oy}px)`,
-                transform: `translate(-50%, -50%) translate(${heroMouse.x * (i % 2 === 0 ? -14 : 14)}px, ${heroMouse.y * (i % 2 === 0 ? -10 : 10)}px)`,
-                transition: "transform 0.22s ease-out, box-shadow 0.3s ease, border-color 0.3s ease",
-                background: `linear-gradient(135deg, rgba(10,6,28,0.94) 0%, rgba(10,6,28,0.88) 100%)`,
-                border: `1px solid ${b.color}65`,
-                borderRadius: 16, padding: "9px 16px",
-                display: "flex", alignItems: "center", gap: 9,
-                boxShadow: `0 0 28px ${b.color}40, 0 10px 30px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.09)`,
-                cursor: "pointer", color: "white", fontSize: 12, fontWeight: 700,
-                backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)",
-                whiteSpace: "nowrap", zIndex: 25,
-                animation: `float ${5.5 + i * 0.55}s ease-in-out ${b.delay}s infinite`,
-                letterSpacing: "0.03em",
-              }}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = b.color + "bb"; (e.currentTarget as HTMLButtonElement).style.boxShadow = `0 0 40px ${b.color}65, 0 12px 40px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.12)`; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = b.color + "65"; (e.currentTarget as HTMLButtonElement).style.boxShadow = `0 0 28px ${b.color}40, 0 10px 30px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.09)`; }}
-              >
-                <img src={b.icon} alt={b.label} style={{ width: 20, height: 20, objectFit: "contain", filter: `drop-shadow(0 0 6px ${b.color}aa)` }}/>
-                {b.label}
-              </button>
+              { label:"WhatsApp",  color:"#25D366", icon:"https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",                                  path:"/whatsapp",  anim:"orb-i0", dur:22 },
+              { label:"Instagram", color:"#E1306C", icon:"https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png",                             path:"/instagram", anim:"orb-i1", dur:18 },
+              { label:"TikTok",    color:"#69C9D0", icon:"https://cdn-icons-png.flaticon.com/512/3046/3046121.png",                                            path:"/tiktok",    anim:"orb-i2", dur:26 },
+              { label:"Facebook",  color:"#1877F2", icon:"https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg",                 path:"/facebook",  anim:"orb-o0", dur:30 },
+              { label:"Telegram",  color:"#2AABEE", icon:"https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",                              path:"/telegram",  anim:"orb-o1", dur:24 },
+              { label:"YouTube",   color:"#FF0000", icon:"https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg",         path:"/youtube",   anim:"orb-o2", dur:20 },
+            ].map(b => (
+              <div key={b.label} style={{ position:"absolute", top:"50%", left:"50%", width:0, height:0, animation:`${b.anim} ${b.dur}s linear infinite`, zIndex:20 }}>
+                <button onClick={() => navigate(b.path)} style={{
+                  position:"absolute", left:"-56px", top:"-19px",
+                  background:"rgba(4,2,16,0.92)",
+                  border:`1px solid ${b.color}72`,
+                  borderRadius:14, padding:"9px 16px",
+                  display:"flex", alignItems:"center", gap:8,
+                  boxShadow:`0 0 26px ${b.color}48, 0 8px 28px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.09)`,
+                  cursor:"pointer", color:"white", fontSize:12, fontWeight:700,
+                  backdropFilter:"blur(22px) saturate(170%)", WebkitBackdropFilter:"blur(22px) saturate(170%)",
+                  whiteSpace:"nowrap", letterSpacing:"0.03em",
+                  transition:"box-shadow 0.3s ease, border-color 0.3s ease",
+                }}
+                onMouseEnter={e => { const el = e.currentTarget as HTMLButtonElement; el.style.borderColor=b.color+"cc"; el.style.boxShadow=`0 0 44px ${b.color}72,0 10px 36px rgba(0,0,0,0.75),inset 0 1px 0 rgba(255,255,255,0.13)`; }}
+                onMouseLeave={e => { const el = e.currentTarget as HTMLButtonElement; el.style.borderColor=b.color+"72"; el.style.boxShadow=`0 0 26px ${b.color}48,0 8px 28px rgba(0,0,0,0.72),inset 0 1px 0 rgba(255,255,255,0.09)`; }}
+                >
+                  <img src={b.icon} alt={b.label} style={{ width:18, height:18, objectFit:"contain", filter:`drop-shadow(0 0 5px ${b.color}99)` }}/>
+                  {b.label}
+                </button>
+              </div>
             ))}
 
-            {/* ── LAYER 6 — Ambient floating particles ── */}
-            {[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].map(i => (
+            {/* ══ FLOATING ANALYTICS PANEL ══ */}
+            <div style={{
+              position:"absolute", bottom:14, left:"3%",
+              transform:`translate(${heroMouse.x * -18}px, ${heroMouse.y * -12}px)`,
+              transition:"transform 0.35s ease-out",
+              background:"rgba(4,2,16,0.93)", backdropFilter:"blur(24px) saturate(160%)",
+              border:"1px solid rgba(139,92,246,0.42)", borderRadius:18, padding:"14px 20px",
+              boxShadow:"0 14px 44px rgba(0,0,0,0.68), 0 0 30px rgba(139,92,246,0.12), inset 0 1px 0 rgba(255,255,255,0.07)",
+              zIndex:30, minWidth:222, animation:"float 10s ease-in-out infinite",
+            }}>
+              <div style={{ fontSize:9, color:"#a78bfa", fontWeight:800, letterSpacing:"0.12em", marginBottom:12, display:"flex", alignItems:"center", gap:6 }}>
+                <div style={{ width:5, height:5, borderRadius:"50%", background:"#22c55e", boxShadow:"0 0 8px #22c55e", animation:"hero-glow-breathe 1.5s ease-in-out infinite" }}/>
+                LIVE ANALYTICS
+              </div>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"9px 18px" }}>
+                {[
+                  { val:"50K+", label:"Conversations", color:"#a78bfa" },
+                  { val:"98%",  label:"Response Rate",  color:"#00d4ff" },
+                  { val:"24/7", label:"Automation",     color:"#22c55e" },
+                  { val:"6+",   label:"Platforms",      color:"#f59e0b" },
+                ].map(({ val, label, color }) => (
+                  <div key={label}>
+                    <div style={{ fontSize:19, fontWeight:900, color, lineHeight:1.1, letterSpacing:"-0.02em" }}>{val}</div>
+                    <div style={{ fontSize:9, color:"rgba(255,255,255,0.42)", fontWeight:500, marginTop:2 }}>{label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ══ AMBIENT PARTICLES ══ */}
+            {[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(i => (
               <div key={i} style={{
-                position: "absolute",
-                left: `${(i * 19 + 7) % 100}%`,
-                top: `${(i * 31 + 11) % 100}%`,
-                width: (i % 3 === 0) ? 3 : (i % 3 === 1) ? 2 : 1.5,
-                height: (i % 3 === 0) ? 3 : (i % 3 === 1) ? 2 : 1.5,
-                borderRadius: "50%",
-                background: i % 2 === 0 ? `rgba(139,92,246,${0.5 + (i % 4) * 0.1})` : `rgba(0,212,255,${0.4 + (i % 4) * 0.1})`,
-                animation: `particle-drift ${10 + (i % 9)}s linear ${(i * 1.3) % 8}s infinite`,
-                pointerEvents: "none",
-                transform: `translate(${heroMouse.x * (i % 2 === 0 ? -3 : 3)}px, ${heroMouse.y * (i % 2 === 0 ? -2 : 2)}px)`,
-                transition: "transform 0.6s ease-out",
+                position:"absolute",
+                left:`${(i*17+8)%100}%`, top:`${(i*29+6)%100}%`,
+                width: i%4===0?3:i%3===0?2:1.5, height: i%4===0?3:i%3===0?2:1.5,
+                borderRadius:"50%",
+                background: i%2===0?`rgba(139,92,246,${0.45+(i%4)*0.1})`:`rgba(0,212,255,${0.38+(i%4)*0.1})`,
+                animation:`particle-drift ${10+(i%8)}s linear ${(i*1.2)%7}s infinite`,
+                pointerEvents:"none",
               }}/>
             ))}
 
