@@ -481,6 +481,8 @@ export default function Landing() {
   const ctaRef = useRef<HTMLDivElement>(null);
   const ctaInView = useInView(ctaRef, { once: true, margin: "-100px" });
   const [showDemoModal, setShowDemoModal] = useState(false);
+  const [heroMouse, setHeroMouse] = useState({ x: 0, y: 0 });
+  const heroVisualRef = useRef<HTMLDivElement>(null);
   const startReviewTimer = () => {
     if (reviewTimerRef.current) clearInterval(reviewTimerRef.current);
     reviewTimerRef.current = setInterval(() => {
@@ -683,7 +685,7 @@ export default function Landing() {
       </nav>
 
       {/* HERO */}
-      <section style={{ position: "relative", minHeight: "90vh", display: "flex", alignItems: "center", overflow: "hidden" }}>
+      <section style={{ position: "relative", minHeight: "90vh", display: "flex", alignItems: "center", overflow: "visible" }}>
         <Particles />
         {/* Cinematic background atmosphere */}
         <div style={{ position: "absolute", top: "15%", left: "5%", width: 640, height: 640, borderRadius: "50%", background: "radial-gradient(circle, rgba(109,40,217,0.18) 0%, rgba(79,70,229,0.06) 50%, transparent 70%)", pointerEvents: "none", animation: "ambient-pulse 8s ease-in-out infinite" }} />
@@ -709,7 +711,7 @@ export default function Landing() {
             </p>
             <div style={{ display: "flex", gap: 14, marginTop: 36 }}>
               <button onClick={() => navigate("/register")} style={{ background: "linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)", border: "none", color: "white", padding: "14px 28px", borderRadius: 10, cursor: "pointer", fontSize: 15, fontWeight: 700, boxShadow: "0 0 30px rgba(124,58,237,0.5)", display: "flex", alignItems: "center", gap: 8 }}>ফ্রি শুরু করুন →</button>
-              <button style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", color: "white", padding: "14px 28px", borderRadius: 10, cursor: "pointer", fontSize: 15, fontWeight: 600, display: "flex", alignItems: "center", gap: 8 }}>▶ Demo দেখুন</button>
+              <button onClick={() => setShowDemoModal(true)} style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", color: "white", padding: "14px 28px", borderRadius: 10, cursor: "pointer", fontSize: 15, fontWeight: 600, display: "flex", alignItems: "center", gap: 8 }}>▶ Demo দেখুন</button>
             </div>
             <div style={{ display: "flex", gap: 20, marginTop: 28, fontSize: 13, color: "#6060a0" }}>
               <span>✓ No Credit Card Required</span>
@@ -718,69 +720,203 @@ export default function Landing() {
             </div>
           </div>
 
-          <div style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center" }}>
-            {/* Ambient background glow — behind everything */}
-            <div style={{ position: "absolute", width: 480, height: 480, borderRadius: "50%", background: "radial-gradient(circle, rgba(109,40,217,0.22) 0%, rgba(0,212,255,0.06) 55%, transparent 75%)", pointerEvents: "none", animation: "hero-glow-breathe 5s ease-in-out infinite" }} />
+          {/* ── PREMIUM HERO VISUAL ── */}
+          <div
+            ref={heroVisualRef}
+            onMouseMove={e => {
+              const r = heroVisualRef.current?.getBoundingClientRect();
+              if (!r) return;
+              setHeroMouse({ x: ((e.clientX - r.left) / r.width - 0.5) * 2, y: ((e.clientY - r.top) / r.height - 0.5) * 2 });
+            }}
+            onMouseLeave={() => setHeroMouse({ x: 0, y: 0 })}
+            style={{ position: "relative", width: "100%", height: 580, display: "flex", alignItems: "center", justifyContent: "center" }}
+          >
 
-            <div style={{ position: "relative", width: 320, height: 320 }}>
+            {/* ── LAYER 0 — Deep bg: Hex grid (slowest parallax) ── */}
+            <div style={{ position: "absolute", inset: 0, transform: `translate(${heroMouse.x * 7}px, ${heroMouse.y * 7}px)`, transition: "transform 0.5s ease-out", pointerEvents: "none" }}>
+              <svg width="100%" height="100%" style={{ opacity: 0.07 }}>
+                <defs>
+                  <pattern id="hexgrid" x="0" y="0" width="46" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(0)">
+                    <polygon points="23,2 44,13 44,35 23,46 2,35 2,13" fill="none" stroke="#8b5cf6" strokeWidth="0.6"/>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#hexgrid)"/>
+              </svg>
+            </div>
 
-              {/* Outer slow ring — new */}
-              <div style={{ position: "absolute", inset: -60, borderRadius: "50%", border: "1px solid rgba(0,212,255,0.12)", animation: "hero-ring-1 45s linear infinite", pointerEvents: "none" }}>
-                {/* Ring dot accent */}
-                <div style={{ position: "absolute", top: "4px", left: "50%", transform: "translateX(-50%)", width: 6, height: 6, borderRadius: "50%", background: "rgba(0,212,255,0.7)", boxShadow: "0 0 10px rgba(0,212,255,0.9)" }} />
+            {/* ── LAYER 1 — Mid bg: arc rings (medium parallax) ── */}
+            <div style={{ position: "absolute", width: 520, height: 520, transform: `translate(${heroMouse.x * 14}px, ${heroMouse.y * 14}px)`, transition: "transform 0.4s ease-out", pointerEvents: "none" }}>
+              <svg width="520" height="520" viewBox="0 0 520 520">
+                {[240, 210, 180, 150].map((r, i) => (
+                  <circle key={r} cx="260" cy="260" r={r} fill="none"
+                    stroke={i % 2 === 0 ? "rgba(139,92,246,0.12)" : "rgba(0,212,255,0.07)"}
+                    strokeWidth="1" strokeDasharray={i % 2 === 0 ? "4 8" : "2 6"}/>
+                ))}
+                {[0,45,90,135,180,225,270,315].map(a => (
+                  <line key={a} x1="260" y1="260"
+                    x2={260 + Math.cos(a * Math.PI / 180) * 240}
+                    y2={260 + Math.sin(a * Math.PI / 180) * 240}
+                    stroke="rgba(139,92,246,0.05)" strokeWidth="1"/>
+                ))}
+              </svg>
+            </div>
+
+            {/* ── LAYER 2 — Ambient glow pulse (behind device) ── */}
+            <div style={{ position: "absolute", width: 340, height: 440, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(109,40,217,0.35) 0%, rgba(0,212,255,0.08) 55%, transparent 80%)", filter: "blur(40px)", animation: "hero-glow-breathe 4s ease-in-out infinite", pointerEvents: "none" }} />
+
+            {/* ── LAYER 3 — Main centerpiece: 3D holographic device ── */}
+            <div style={{
+              position: "relative",
+              width: 280, height: 380,
+              transform: `perspective(1400px) rotateX(${-heroMouse.y * 7}deg) rotateY(${heroMouse.x * 7}deg) translateZ(0)`,
+              transition: "transform 0.15s ease-out",
+              transformStyle: "preserve-3d",
+              zIndex: 10,
+            }}>
+              {/* Glass device frame */}
+              <div style={{
+                width: "100%", height: "100%", borderRadius: 24,
+                background: "linear-gradient(160deg, rgba(20,12,45,0.96) 0%, rgba(8,8,22,0.98) 100%)",
+                border: "1px solid rgba(139,92,246,0.5)",
+                boxShadow: `0 0 0 1px rgba(255,255,255,0.06) inset, 0 0 80px rgba(109,40,217,0.5), 0 0 160px rgba(109,40,217,0.2), 0 40px 80px rgba(0,0,0,0.7)`,
+                overflow: "hidden", position: "relative",
+              }}>
+                {/* Top chrome bar */}
+                <div style={{ padding: "10px 14px", background: "rgba(255,255,255,0.035)", borderBottom: "1px solid rgba(255,255,255,0.07)", display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
+                  {["#ff5f57","#febc2e","#28c840"].map(c => (
+                    <div key={c} style={{ width: 8, height: 8, borderRadius: "50%", background: c, boxShadow: `0 0 6px ${c}80` }}/>
+                  ))}
+                  <div style={{ flex: 1, textAlign: "center", fontSize: 10, color: "rgba(139,92,246,0.6)", fontFamily: "monospace", letterSpacing: "0.08em" }}>velqo.ai · neural-interface</div>
+                </div>
+
+                {/* Robot image area */}
+                <div style={{ position: "relative", height: "calc(100% - 38px)", overflow: "hidden" }}>
+                  <img src={robotImg} alt="Velqo AI" style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.88) contrast(1.12) saturate(1.1)" }}/>
+
+                  {/* Cinematic color grade overlay */}
+                  <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(109,40,217,0.08) 0%, transparent 40%, rgba(8,8,22,0.75) 100%)", mixBlendMode: "multiply" }}/>
+
+                  {/* Horizontal scan line */}
+                  <div style={{ position: "absolute", left: 0, right: 0, height: 2, background: "linear-gradient(90deg, transparent 0%, rgba(0,212,255,0.8) 40%, rgba(139,92,246,0.6) 60%, transparent 100%)", animation: "hero-scan 3.5s linear infinite", pointerEvents: "none" }}/>
+
+                  {/* Bottom HUD overlay */}
+                  <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "12px 14px", background: "linear-gradient(0deg, rgba(8,8,22,0.95) 0%, transparent 100%)" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
+                      <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#22c55e", boxShadow: "0 0 8px #22c55e", animation: "hero-glow-breathe 1.5s ease-in-out infinite" }}/>
+                      <span style={{ fontSize: 9, color: "#22c55e", fontFamily: "monospace", letterSpacing: "0.1em", fontWeight: 700 }}>AI SYSTEM ACTIVE</span>
+                    </div>
+                    <div style={{ height: 3, background: "rgba(255,255,255,0.08)", borderRadius: 2, overflow: "hidden" }}>
+                      <div style={{ height: "100%", width: "78%", background: "linear-gradient(90deg, #7c3aed, #00d4ff)", borderRadius: 2, animation: "holo-drift 4s ease-in-out infinite" }}/>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
+                      <span style={{ fontSize: 9, color: "rgba(255,255,255,0.3)", fontFamily: "monospace" }}>NEURAL · 78%</span>
+                      <span style={{ fontSize: 9, color: "rgba(0,212,255,0.6)", fontFamily: "monospace" }}>99.9% UPTIME</span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              {/* Middle ring — upgraded */}
-              <div style={{ position: "absolute", inset: -20, borderRadius: "50%", border: "1.5px solid rgba(139,92,246,0.35)", animation: "hero-ring-1 22s linear infinite", pointerEvents: "none" }}>
-                <div style={{ position: "absolute", top: "3px", left: "50%", transform: "translateX(-50%)", width: 5, height: 5, borderRadius: "50%", background: "#a78bfa", boxShadow: "0 0 10px #a78bfa" }} />
+              {/* Device ground shadow */}
+              <div style={{ position: "absolute", bottom: -24, left: "8%", right: "8%", height: 30, background: "rgba(109,40,217,0.4)", filter: "blur(18px)", borderRadius: "50%", pointerEvents: "none" }}/>
+            </div>
+
+            {/* ── LAYER 4 — Floating holographic info panels ── */}
+
+            {/* Panel A: Neural Activity — top left */}
+            <div style={{
+              position: "absolute", top: 48, left: 0,
+              transform: `translate(${heroMouse.x * -22}px, ${heroMouse.y * -18}px)`,
+              transition: "transform 0.25s ease-out",
+              background: "rgba(8,5,25,0.88)", backdropFilter: "blur(24px) saturate(160%)",
+              border: "1px solid rgba(139,92,246,0.4)", borderRadius: 16,
+              padding: "12px 15px", zIndex: 20, minWidth: 148,
+              boxShadow: "0 8px 32px rgba(0,0,0,0.55), 0 0 20px rgba(139,92,246,0.15), inset 0 1px 0 rgba(255,255,255,0.07)",
+              animation: "float 8s ease-in-out infinite",
+            }}>
+              <div style={{ fontSize: 9, color: "#a78bfa", fontWeight: 700, letterSpacing: "0.1em", marginBottom: 8 }}>⚡ NEURAL ACTIVITY</div>
+              <div style={{ display: "flex", gap: 3, alignItems: "flex-end", height: 28 }}>
+                {[6,10,8,16,11,20,14,22,12,18,15,20].map((h, i) => (
+                  <div key={i} style={{ flex: 1, height: h, borderRadius: 2, background: `linear-gradient(180deg, rgba(139,92,246,${0.5 + h / 40}) 0%, rgba(0,212,255,${0.3 + h / 50}) 100%)`, animation: `step-icon-pulse ${1.8 + i * 0.12}s ease-in-out ${i * 0.08}s infinite` }}/>
+                ))}
               </div>
-
-              {/* Inner counter-rotate ring — upgraded */}
-              <div style={{ position: "absolute", inset: -38, borderRadius: "50%", border: "1px dashed rgba(139,92,246,0.22)", animation: "hero-ring-2 32s linear infinite", pointerEvents: "none" }} />
-
-              {/* Robot image — premium frame */}
-              <div style={{ width: "100%", height: "100%", borderRadius: "50%", overflow: "hidden", border: "2px solid rgba(139,92,246,0.55)", boxShadow: "0 0 70px rgba(139,92,246,0.5), 0 0 140px rgba(139,92,246,0.18), 0 0 30px rgba(0,212,255,0.12), inset 0 0 0 1px rgba(255,255,255,0.06)", animation: "float 6s ease-in-out infinite", position: "relative" }}>
-                <img src={robotImg} alt="Velqo AI Robot" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                {/* Scan line effect */}
-                <div style={{ position: "absolute", left: 0, right: 0, height: "2px", background: "linear-gradient(90deg, transparent, rgba(0,212,255,0.6), transparent)", animation: "hero-scan 4s linear infinite", pointerEvents: "none" }} />
+              <div style={{ marginTop: 7, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ fontSize: 11, color: "white", fontWeight: 800 }}>50K+</span>
+                <span style={{ fontSize: 9, color: "#22c55e", fontWeight: 600, letterSpacing: "0.06em" }}>USERS</span>
               </div>
+            </div>
 
-              {/* Dashed orbit ring */}
-              <div style={{ position: "absolute", left: -10, top: -10, width: 340, height: 340, borderRadius: "50%", border: "1px dashed rgba(139,92,246,0.14)", pointerEvents: "none" }} />
-
-              {/* 6 orbital badges — same positions/routes, premium glass styling */}
-              {[
-                { label: "WhatsApp",  color: "#25D366", icon: "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",                                              path: "/whatsapp",  left: 160, top:  -10 },
-                { label: "Facebook",  color: "#1877F2", icon: "https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg",                            path: "/facebook",  left: 307, top:   75 },
-                { label: "Instagram", color: "#E1306C", icon: "https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png",                                        path: "/instagram", left: 307, top:  245 },
-                { label: "Telegram",  color: "#2AABEE", icon: "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",                                         path: "/telegram",  left: 160, top:  330 },
-                { label: "TikTok",    color: "#69C9D0", icon: "https://cdn-icons-png.flaticon.com/512/3046/3046121.png",                                                        path: "/tiktok",    left:  13, top:  245 },
-                { label: "YouTube",   color: "#FF0000", icon: "https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg",                    path: "/youtube",   left:  13, top:   75 },
-              ].map((b, i) => (
-                <button key={b.label} onClick={() => navigate(b.path)} className="orbital-badge" style={{
-                  position: "absolute",
-                  left: b.left,
-                  top: b.top,
-                  transform: "translate(-50%, -50%)",
-                  background: `linear-gradient(135deg, rgba(8,8,20,0.92) 0%, rgba(8,8,20,0.85) 100%)`,
-                  border: `1px solid ${b.color}70`,
-                  borderRadius: 14,
-                  padding: "8px 15px",
-                  display: "flex", alignItems: "center", gap: 8,
-                  boxShadow: `0 0 22px ${b.color}45, 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08)`,
-                  cursor: "pointer", color: "white", fontSize: 12, fontWeight: 700,
-                  animation: `float ${4.8 + i * 0.45}s ease-in-out ${i * 0.38}s infinite`,
-                  backdropFilter: "blur(20px) saturate(160%)",
-                  WebkitBackdropFilter: "blur(20px) saturate(160%)",
-                  whiteSpace: "nowrap",
-                  zIndex: 5,
-                  letterSpacing: "0.03em",
-                }}>
-                  <img src={b.icon} alt={b.label} style={{ width: 18, height: 18, objectFit: "contain", filter: `drop-shadow(0 0 4px ${b.color}80)` }} />
-                  {b.label}
-                </button>
+            {/* Panel B: Connected networks — bottom right */}
+            <div style={{
+              position: "absolute", bottom: 72, right: 0,
+              transform: `translate(${heroMouse.x * 22}px, ${heroMouse.y * 18}px)`,
+              transition: "transform 0.25s ease-out",
+              background: "rgba(4,10,28,0.88)", backdropFilter: "blur(24px) saturate(160%)",
+              border: "1px solid rgba(0,212,255,0.35)", borderRadius: 16,
+              padding: "12px 15px", zIndex: 20, minWidth: 140,
+              boxShadow: "0 8px 32px rgba(0,0,0,0.55), 0 0 20px rgba(0,212,255,0.1), inset 0 1px 0 rgba(255,255,255,0.06)",
+              animation: "float 10s ease-in-out 1.8s infinite",
+            }}>
+              <div style={{ fontSize: 9, color: "#00d4ff", fontWeight: 700, letterSpacing: "0.1em", marginBottom: 8 }}>🔗 CONNECTED</div>
+              {[{ n: "WhatsApp", c: "#25D366" }, { n: "Facebook", c: "#1877F2" }, { n: "Instagram", c: "#E1306C" }].map(({ n, c }) => (
+                <div key={n} style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 5 }}>
+                  <div style={{ width: 5, height: 5, borderRadius: "50%", background: c, boxShadow: `0 0 7px ${c}`, flexShrink: 0 }}/>
+                  <span style={{ fontSize: 10, color: "rgba(255,255,255,0.75)", fontWeight: 500 }}>{n}</span>
+                  <div style={{ marginLeft: "auto", fontSize: 9, color: "#22c55e", fontWeight: 700 }}>●</div>
+                </div>
               ))}
             </div>
+
+            {/* ── LAYER 5 — 6 platform badges, hexagonal arrangement ── */}
+            {[
+              { label: "WhatsApp",  color: "#25D366", icon: "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",                                           path: "/whatsapp",  ox:  0,   oy: -230, delay: 0 },
+              { label: "Facebook",  color: "#1877F2", icon: "https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg",                         path: "/facebook",  ox:  200, oy: -120, delay: 0.6 },
+              { label: "Instagram", color: "#E1306C", icon: "https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png",                                     path: "/instagram", ox:  205, oy:  110, delay: 1.2 },
+              { label: "Telegram",  color: "#2AABEE", icon: "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",                                      path: "/telegram",  ox:  0,   oy:  240, delay: 1.8 },
+              { label: "TikTok",    color: "#69C9D0", icon: "https://cdn-icons-png.flaticon.com/512/3046/3046121.png",                                                    path: "/tiktok",    ox: -205, oy:  110, delay: 2.4 },
+              { label: "YouTube",   color: "#FF0000", icon: "https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg",                 path: "/youtube",   ox: -200, oy: -120, delay: 3.0 },
+            ].map((b, i) => (
+              <button key={b.label} onClick={() => navigate(b.path)} style={{
+                position: "absolute",
+                left: `calc(50% + ${b.ox}px)`,
+                top: `calc(50% + ${b.oy}px)`,
+                transform: `translate(-50%, -50%) translate(${heroMouse.x * (i % 2 === 0 ? -14 : 14)}px, ${heroMouse.y * (i % 2 === 0 ? -10 : 10)}px)`,
+                transition: "transform 0.22s ease-out, box-shadow 0.3s ease, border-color 0.3s ease",
+                background: `linear-gradient(135deg, rgba(10,6,28,0.94) 0%, rgba(10,6,28,0.88) 100%)`,
+                border: `1px solid ${b.color}65`,
+                borderRadius: 16, padding: "9px 16px",
+                display: "flex", alignItems: "center", gap: 9,
+                boxShadow: `0 0 28px ${b.color}40, 0 10px 30px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.09)`,
+                cursor: "pointer", color: "white", fontSize: 12, fontWeight: 700,
+                backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)",
+                whiteSpace: "nowrap", zIndex: 25,
+                animation: `float ${5.5 + i * 0.55}s ease-in-out ${b.delay}s infinite`,
+                letterSpacing: "0.03em",
+              }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = b.color + "bb"; (e.currentTarget as HTMLButtonElement).style.boxShadow = `0 0 40px ${b.color}65, 0 12px 40px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.12)`; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = b.color + "65"; (e.currentTarget as HTMLButtonElement).style.boxShadow = `0 0 28px ${b.color}40, 0 10px 30px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.09)`; }}
+              >
+                <img src={b.icon} alt={b.label} style={{ width: 20, height: 20, objectFit: "contain", filter: `drop-shadow(0 0 6px ${b.color}aa)` }}/>
+                {b.label}
+              </button>
+            ))}
+
+            {/* ── LAYER 6 — Ambient floating particles ── */}
+            {[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].map(i => (
+              <div key={i} style={{
+                position: "absolute",
+                left: `${(i * 19 + 7) % 100}%`,
+                top: `${(i * 31 + 11) % 100}%`,
+                width: (i % 3 === 0) ? 3 : (i % 3 === 1) ? 2 : 1.5,
+                height: (i % 3 === 0) ? 3 : (i % 3 === 1) ? 2 : 1.5,
+                borderRadius: "50%",
+                background: i % 2 === 0 ? `rgba(139,92,246,${0.5 + (i % 4) * 0.1})` : `rgba(0,212,255,${0.4 + (i % 4) * 0.1})`,
+                animation: `particle-drift ${10 + (i % 9)}s linear ${(i * 1.3) % 8}s infinite`,
+                pointerEvents: "none",
+                transform: `translate(${heroMouse.x * (i % 2 === 0 ? -3 : 3)}px, ${heroMouse.y * (i % 2 === 0 ? -2 : 2)}px)`,
+                transition: "transform 0.6s ease-out",
+              }}/>
+            ))}
+
           </div>
         </div>
       </section>
